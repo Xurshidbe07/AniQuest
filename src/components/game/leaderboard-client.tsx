@@ -15,7 +15,6 @@ import {
   Zap,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { parseApiError, readJsonSafe } from "@/lib/client/api";
 import type {
@@ -29,12 +28,12 @@ const SCOPES: LeaderboardScope[] = ["daily", "weekly", "all"];
 
 const PODIUM_STYLES = [
   {
-    // 1-o‘rin
+    // 1-o‘rin — `order` kengroq ekranda uni o‘rtaga qo‘yadi
     ring: "ring-amber-400/70",
     bg: "from-amber-400/25 via-amber-300/10 to-transparent",
     text: "text-amber-500",
     icon: Crown,
-    height: "sm:mt-0",
+    height: "sm:order-2 sm:mt-0",
   },
   {
     // 2-o‘rin
@@ -42,7 +41,7 @@ const PODIUM_STYLES = [
     bg: "from-slate-300/25 via-slate-200/10 to-transparent",
     text: "text-slate-500 dark:text-slate-300",
     icon: Medal,
-    height: "sm:mt-6",
+    height: "sm:order-1 sm:mt-6",
   },
   {
     // 3-o‘rin
@@ -50,7 +49,7 @@ const PODIUM_STYLES = [
     bg: "from-orange-400/25 via-orange-300/10 to-transparent",
     text: "text-orange-600 dark:text-orange-300",
     icon: Medal,
-    height: "sm:mt-10",
+    height: "sm:order-3 sm:mt-10",
   },
 ] as const;
 
@@ -146,7 +145,6 @@ export function LeaderboardClient({
   const top = items.slice(0, 3);
   const rest = items.slice(3);
   const meInList = items.some((item) => item.isMe);
-  const podiumOrder = [top[1], top[0], top[2]].filter(Boolean) as LeaderboardItem[];
 
   const scopeLabel: Record<LeaderboardScope, string> = {
     daily: t("daily"),
@@ -242,8 +240,19 @@ export function LeaderboardClient({
       ) : (
         <div className={cn("space-y-5 transition-opacity", loading && "opacity-60")}>
           {/* Top-3 */}
-          <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
-            {podiumOrder.map((item) => {
+          <div
+            className={cn(
+              "grid gap-3 sm:items-end",
+              // 3 tadan kam o‘yinchi bo‘lsa, podium chapga yopishib qolmasin.
+              top.length === 1
+                ? "sm:mx-auto sm:w-full sm:max-w-xs"
+                : top.length === 2
+                  ? "sm:mx-auto sm:w-full sm:max-w-xl sm:grid-cols-2"
+                  : "sm:grid-cols-3",
+            )}
+          >
+            {/* Telefonda o‘rin bo‘yicha (1-2-3), kengroq ekranda podium (2-1-3). */}
+            {top.map((item) => {
               const style = PODIUM_STYLES[item.rank - 1] ?? PODIUM_STYLES[2];
               const Icon = style.icon;
               return (
@@ -384,12 +393,7 @@ export function LeaderboardClient({
         </div>
       ) : null}
 
-      <p className="flex flex-wrap items-center justify-center gap-2 text-center text-[11px] text-muted-foreground">
-        <Badge variant="outline" className="font-normal">
-          {periodLabel[scope]}
-        </Badge>
-        <span>{t("updated")}</span>
-      </p>
+      <p className="text-center text-[11px] text-muted-foreground">{t("updated")}</p>
     </div>
   );
 }

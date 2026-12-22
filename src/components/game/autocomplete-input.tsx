@@ -46,10 +46,13 @@ export function AutocompleteInput({
   const [open, setOpen] = React.useState(false);
   const [activeIndex, setActiveIndex] = React.useState(-1);
   const requestSeq = React.useRef(0);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  /** Ro‘yxatdan tanlangan qiymat — u uchun takliflar qayta ochilmaydi. */
+  const pickedRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     const query = value.trim();
-    if (query.length < 2) {
+    if (query.length < 2 || value === pickedRef.current) {
       setSuggestions([]);
       setOpen(false);
       setLoading(false);
@@ -83,7 +86,8 @@ export function AutocompleteInput({
         }
         if (seq !== requestSeq.current) return;
         setSuggestions(mapped);
-        setOpen(true);
+        // Javob kelguncha foydalanuvchi boshqa joyga o‘tgan bo‘lsa, ro‘yxat ochilmaydi.
+        setOpen(document.activeElement === inputRef.current);
         setActiveIndex(-1);
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -101,6 +105,7 @@ export function AutocompleteInput({
   }, [value, endpoint]);
 
   function select(suggestion: Suggestion) {
+    pickedRef.current = suggestion.primary;
     onChange(suggestion.primary);
     setOpen(false);
     setSuggestions([]);
@@ -149,9 +154,13 @@ export function AutocompleteInput({
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
+          ref={inputRef}
           id={id}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            pickedRef.current = null;
+            onChange(event.target.value);
+          }}
           onKeyDown={handleKeyDown}
           onFocus={() => {
             if (suggestions.length > 0) setOpen(true);
@@ -180,7 +189,7 @@ export function AutocompleteInput({
         ) : null}
       </div>
 
-      {open && value.trim().length >= 2 ? (
+      {open && !disabled && value.trim().length >= 2 ? (
         <div
           id={listboxId}
           role="listbox"

@@ -6,8 +6,9 @@ import {
   CalendarCheck,
   Disc3,
   Flame,
+  Lightbulb,
   ListChecks,
-  Play,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Target,
@@ -71,11 +72,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale: rawLocale } = await params;
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   setRequestLocale(locale);
-  const [t, nav, common, tDaily, user] = await Promise.all([
+  const [t, nav, common, tDaily, tCharacter, tGame, user] = await Promise.all([
     getTranslations("home"),
     getTranslations("nav"),
     getTranslations("common"),
     getTranslations("daily"),
+    getTranslations("play.character"),
+    getTranslations("play.game"),
     getCurrentUser(),
   ]);
 
@@ -105,7 +108,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <div className="relative">
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20 lg:pb-24">
+      <section className="relative mx-auto max-w-7xl px-4 pt-10 pb-10 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20 lg:pb-16">
         <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr]">
           <div className="relative z-10">
             <Badge
@@ -153,8 +156,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </dl>
           </div>
 
-          {/* Hero visual — pure CSS "mystery card" */}
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+          {/* Hero visual — pure CSS "mystery card" (bezak, o‘qiladigan kontent emas) */}
+          <div aria-hidden className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div
               aria-hidden
               className="absolute -inset-8 -z-10 rounded-[40%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand-violet)_28%,transparent),transparent_78%)]"
@@ -180,19 +183,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     </div>
                     <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-xl bg-black/45 px-3 py-2 text-[11px] text-white/85">
                       <span className="flex items-center gap-1.5">
-                        <Target className="size-3.5 text-brand-cyan" /> Blur: 1-daraja
+                        <Target className="size-3.5 text-brand-cyan" /> {t("heroBlur")}
                       </span>
                       <span className="font-mono">00:24</span>
                     </div>
                   </div>
 
                   <div className="mt-4 space-y-2">
-                    <div className="h-10 rounded-xl border border-border/80 bg-background/60 px-3.5 text-sm leading-10 text-muted-foreground">
-                      {common("guest")} · ...
+                    <div className="h-10 truncate rounded-xl border border-border/80 bg-background/60 px-3.5 text-sm leading-10 text-muted-foreground">
+                      {tCharacter("guessPlaceholder")}
                     </div>
                     <div className="flex gap-2">
-                      <div className="h-9 flex-1 rounded-xl bg-gradient-to-r from-brand-pink to-brand-violet" />
-                      <div className="h-9 w-20 rounded-xl bg-secondary" />
+                      <div className="flex h-9 flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-brand-pink to-brand-violet text-xs font-semibold text-white">
+                        {tGame("submit")}
+                      </div>
+                      <div className="flex h-9 w-20 items-center justify-center rounded-xl bg-secondary">
+                        <Lightbulb className="size-4 text-muted-foreground" />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -210,16 +217,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
 
               <div
-                className="animate-float-slow absolute -bottom-5 -left-3 z-10 flex items-center gap-2 rounded-2xl border border-brand-amber/30 bg-card px-3 py-2.5 shadow-xl sm:-left-8"
+                className="animate-float-slow absolute -right-3 -bottom-8 z-10 flex items-center gap-2 rounded-2xl border border-brand-amber/30 bg-card px-3 py-2.5 shadow-xl sm:-right-6"
                 style={{ animationDelay: "-3s" }}
               >
                 <span className="flex size-8 items-center justify-center rounded-xl bg-brand-amber/15 text-orange-500">
                   <Flame className="size-4" />
                 </span>
                 <div>
-                  <p className="text-[10px] text-muted-foreground">{t("daily.streak")}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {user ? t("daily.streak") : nav("daily")}
+                  </p>
                   <p className="font-display text-sm font-bold">
-                    {tDaily("streakDays", { count: daily.stats.currentStreak })}
+                    {user
+                      ? tDaily("streakDays", { count: daily.stats.currentStreak })
+                      : t("modes.daily.tag")}
                   </p>
                 </div>
               </div>
@@ -246,9 +257,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ── Modes ────────────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <Badge variant="outline" className="mb-3">
-            <Play className="size-3" /> {t("modesTitle")}
-          </Badge>
           <h2 className="font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">
             {t("modesTitle")}
           </h2>
@@ -334,25 +342,42 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-border bg-background/70 p-4">
-                <Flame className="size-5 text-orange-500" />
-                <p className="mt-3 text-xs text-muted-foreground">{t("daily.streak")}</p>
-                <p className="font-display text-2xl font-bold">
-                  {tDaily("streakDays", { count: daily.stats.currentStreak })}
-                </p>
-              </div>
-              <div className="rounded-2xl border border-border bg-background/70 p-4">
-                <Trophy className="size-5 text-brand-amber" />
-                <p className="mt-3 text-xs text-muted-foreground">{t("daily.bestStreak")}</p>
-                <p className="font-display text-2xl font-bold">
-                  {tDaily("streakDays", { count: daily.stats.bestStreak })}
-                </p>
-              </div>
+              {user ? (
+                <>
+                  <div className="rounded-2xl border border-border bg-background/70 p-4">
+                    <Flame className="size-5 text-orange-500" />
+                    <p className="mt-3 text-xs text-muted-foreground">{t("daily.streak")}</p>
+                    <p className="font-display text-2xl font-bold">
+                      {tDaily("streakDays", { count: daily.stats.currentStreak })}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-border bg-background/70 p-4">
+                    <Trophy className="size-5 text-brand-amber" />
+                    <p className="mt-3 text-xs text-muted-foreground">{t("daily.bestStreak")}</p>
+                    <p className="font-display text-2xl font-bold">
+                      {tDaily("streakDays", { count: daily.stats.bestStreak })}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-border bg-background/70 p-4">
+                    <Target className="size-5 text-brand-pink" />
+                    <p className="mt-3 text-xs text-muted-foreground">{t("daily.attemptLabel")}</p>
+                    <p className="font-display text-xl font-bold sm:text-2xl">{t("daily.attemptValue")}</p>
+                  </div>
+                  <div className="rounded-2xl border border-border bg-background/70 p-4">
+                    <RefreshCw className="size-5 text-brand-cyan" />
+                    <p className="mt-3 text-xs text-muted-foreground">{t("daily.resetLabel")}</p>
+                    <p className="font-display text-xl font-bold sm:text-2xl">00:00</p>
+                  </div>
+                </>
+              )}
               <div className="col-span-2 rounded-2xl border border-border bg-background/70 p-4">
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>2 × {nav("character")}</span>
-                  <span>1 × Opening</span>
-                  <span>2 × Trivia</span>
+                  <span>2 × {tDaily("rounds.character")}</span>
+                  <span>1 × {tDaily("rounds.opening")}</span>
+                  <span>2 × {tDaily("rounds.trivia")}</span>
                 </div>
                 <div className="mt-3 flex gap-1.5">
                   {[0, 1, 2, 3, 4].map((i) => (
@@ -434,7 +459,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {/* ── Features ─────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
             {t("featuresTitle")}
