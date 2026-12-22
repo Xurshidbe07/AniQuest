@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Film,
   Loader2,
   LogOut,
   Star,
@@ -293,6 +294,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
         mode="trivia"
         loggedIn={loggedIn}
         timeLimitSec={ROUND_TIME_LIMIT_SEC.trivia}
+        animePicker
         onStarted={handleStarted}
       />
     );
@@ -319,6 +321,16 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
           <LogOut className="size-4" /> {t("leave")}
         </Button>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {session.animeTitle ? (
+            <Badge
+              variant="outline"
+              className="max-w-[220px] gap-1 font-medium"
+              title={session.animeTitle}
+            >
+              <Film className="size-3 shrink-0" />
+              <span className="truncate">{session.animeTitle}</span>
+            </Badge>
+          ) : null}
           <Badge variant="outline" className="font-mono">
             {tCommon("roundOf", { current: round.roundNo, total: session.totalRounds })}
           </Badge>

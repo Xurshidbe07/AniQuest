@@ -6,6 +6,7 @@ import {
   normalizeAnswer,
 } from "./verify";
 import { GameError } from "./errors";
+import { orderTriviaCandidates } from "./trivia-pool";
 import { CHARACTER_MAX_ATTEMPTS } from "./types";
 import type {
   CharacterRoundMeta,
@@ -172,6 +173,14 @@ export async function pickCharacter(
   return character;
 }
 
+export type PickTriviaOptions = {
+  animeId?: string | null;
+  /** Sessiyada allaqachon berilgan trivia savollari (takrorlanmasligi uchun). */
+  usedQuestionIds?: readonly string[];
+  /** Sessiyada allaqachon uchragan shablon turlari (rotatsiya uchun). */
+  usedTemplates?: readonly string[];
+};
+
 export async function pickTrivia(
   db: DbClient,
   seed: string,
@@ -179,26 +188,46 @@ export async function pickTrivia(
   roundNo: number,
   totalRounds: number,
   locale: "uz" | "ru" | "en",
+  options: PickTriviaOptions = {},
 ): Promise<TriviaWithOptions> {
-  const all = await db.question.findMany({
-    where: { status: "approved", locale },
-    include: { options: { orderBy: { sortOrder: "asc" } } },
+  const candidates = await db.question.findMany({
+    where: {
+      status: "approved",
+      locale,
+      ...(options.animeId ? { animeId: options.animeId } : {}),
+    },
+    select: { id: true, difficulty: true, dedupeKey: true },
     orderBy: { id: "asc" },
   });
-  const valid = all.filter((question) => {
-    const correctCount = question.options.filter((option) => option.isCorrect).length;
-    return question.options.length >= 2 && correctCount === 1 && question.text.trim().length > 0;
+  if (candidates.length === 0) throw new GameError("noQuestions", 409);
+
+  const ordered = orderTriviaCandidates(candidates, {
+    seed,
+    difficulty,
+    locale,
+    totalRounds,
+    roundNo,
+    animeId: options.animeId ?? null,
+    usedQuestionIds: options.usedQuestionIds,
+    usedTemplates: options.usedTemplates,
   });
-  if (valid.length === 0) throw new GameError("noQuestions", 409);
 
-  const exact = valid.filter((question) => question.difficulty === difficulty);
-  const pool = exact.length >= totalRounds ? exact : valid;
-  if (pool.length === 0) throw new GameError("noQuestions", 409);
-
-  const shuffled = seededShuffle(pool, `${seed}:trivia:${locale}:${difficulty}`);
-  const chosen = shuffled[(roundNo - 1) % shuffled.length];
-  if (!chosen) throw new GameError("noQuestions", 409);
-  return chosen;
+  // Variantlari noto‘g‘ri sozlangan savol uchrasa, keyingi nomzodga o‘tamiz.
+  const attempts = Math.min(ordered.length, 10);
+  for (let index = 0; index < attempts; index++) {
+    const candidate = ordered[index]!;
+    const question = await db.question.findUnique({
+      where: { id: candidate.id },
+      include: { options: { orderBy: { sortOrder: "asc" } } },
+    });
+    if (!question) continue;
+    const validOptions = question.options.filter((option) => option.text.trim().length > 0);
+    const correctOptions = validOptions.filter((option) => option.isCorrect);
+    if (validOptions.length >= 2 && correctOptions.length === 1 && question.text.trim().length > 0) {
+      return question;
+    }
+  }
+  throw new GameError("noQuestions", 409);
 }
 
 export async function pickOpening(
@@ -229,6 +258,9 @@ export type RegularRoundRequest = {
   locale: "uz" | "ru" | "en";
   roundNo: number;
   servedAt: Date;
+  animeId?: string | null;
+  usedQuestionIds?: readonly string[];
+  usedTemplates?: readonly string[];
 };
 
 /** Oddiy (kunlik bo‘lmagan) sessiya uchun navbatdagi raund ma’lumotlarini tayyorlaydi. */
@@ -243,7 +275,11 @@ export async function prepareRegularRound(
     return buildCharacterRound(character, roundNo, servedAt);
   }
   if (mode === "trivia") {
-    const question = await pickTrivia(db, seed, difficulty, roundNo, totalRounds, locale);
+    const question = await pickTrivia(db, seed, difficulty, roundNo, totalRounds, locale, {
+      animeId: request.animeId ?? null,
+      usedQuestionIds: request.usedQuestionIds,
+      usedTemplates: request.usedTemplates,
+    });
     return buildTriviaRound(question, seed, roundNo, servedAt);
   }
   const opening = await pickOpening(db, seed, roundNo, totalRounds);

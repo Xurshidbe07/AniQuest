@@ -30,6 +30,7 @@ export async function POST(request: Request) {
         difficulty: parsed.data.difficulty,
         rounds: parsed.data.rounds,
         locale,
+        animeId: parsed.data.animeId ?? null,
       },
       user ? { id: user.id } : null,
     );

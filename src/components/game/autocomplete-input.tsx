@@ -25,6 +25,7 @@ export function AutocompleteInput({
   id,
   value,
   onChange,
+  onSelect,
   endpoint,
   placeholder,
   ariaLabel,
@@ -34,6 +35,7 @@ export function AutocompleteInput({
   id?: string;
   value: string;
   onChange: (value: string) => void;
+  onSelect?: (suggestion: { id: string; label: string }) => void;
   endpoint: "anime" | "characters";
   placeholder: string;
   ariaLabel?: string;
@@ -107,6 +109,7 @@ export function AutocompleteInput({
   function select(suggestion: Suggestion) {
     pickedRef.current = suggestion.primary;
     onChange(suggestion.primary);
+    onSelect?.({ id: suggestion.id, label: suggestion.primary });
     setOpen(false);
     setSuggestions([]);
     setActiveIndex(-1);
