@@ -23,6 +23,7 @@ import { GameSetup } from "@/components/game/game-setup";
 import { GameResults } from "@/components/game/game-results";
 import { addGuestResult } from "@/lib/client/guest-storage";
 import { parseApiError, readJsonSafe } from "@/lib/client/api";
+import { useAlignOnChange } from "@/lib/client/use-align-on-change";
 import { difficultyMultiplier } from "@/lib/game/scoring";
 import {
   ROUND_TIME_LIMIT_SEC,
@@ -67,6 +68,9 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
   const [error, setError] = React.useState<string | null>(null);
   const [summary, setSummary] = React.useState<GameSummary | null>(null);
 
+  const panelRef = useAlignOnChange<HTMLElement>(
+    phase === "playing" && round ? `${session?.id}:${round.roundNo}` : null,
+  );
   const inFlightRef = React.useRef(false);
   const savedGuestSessionsRef = React.useRef<Set<string>>(new Set());
   const advanceRef = React.useRef<() => void>(() => {});
@@ -126,6 +130,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
   }
 
   function resetToSetup() {
+    window.scrollTo({ top: 0 });
     setPhase("setup");
     setSummary(null);
     setSession(null);
@@ -298,7 +303,10 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
     Boolean(feedback) && selectedOptionId !== null && selectedOptionId !== correctOptionId;
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-4 pb-14 sm:px-6 sm:py-6 lg:px-8">
+    <section
+      ref={panelRef}
+      className="mx-auto w-full max-w-3xl scroll-mt-[65px] px-4 py-4 pb-14 sm:px-6 sm:py-6 lg:px-8"
+    >
       {/* Yuqori panel */}
       <div className="mb-3 flex items-center justify-between gap-2">
         <Button
@@ -504,7 +512,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
                   {feedback.nextRound ? tTrivia("nextQuestion") : tTrivia("finish")}
                   {!finishing ? <ArrowRight className="size-4" /> : null}
                 </Button>
-                <span className="text-xs text-muted-foreground">{t("keyboardTrivia")}</span>
+                <span className="text-xs text-muted-foreground pointer-coarse:hidden">{t("keyboardTrivia")}</span>
                 <ReportButton
                   targetId={`${session.id}:${round.roundNo}`}
                   compact

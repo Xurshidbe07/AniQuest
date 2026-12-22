@@ -90,7 +90,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
           </span>
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-0.5 lg:flex" aria-label="Main">
+        <nav className="ml-2 hidden items-center gap-0.5 lg:flex xl:ml-4" aria-label="Main">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             const Icon = item.icon;
@@ -100,13 +100,14 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-1.5 rounded-lg px-2 py-2 text-[13px] font-medium whitespace-nowrap transition-colors xl:px-3 xl:text-sm",
                   active
                     ? "bg-accent text-accent-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <Icon className="size-4" />
+                {/* 1024–1279px da matn bir qatorga sig‘ishi uchun ikonka yashiriladi. */}
+                <Icon className="hidden size-4 xl:block" />
                 <span>{t(item.key)}</span>
               </Link>
             );

@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Music } from "lucide-react";
 import { routing } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { Badge } from "@/components/ui/badge";
+import { PageIntro } from "@/components/page-intro";
 import { OpeningPlay } from "@/components/game/opening-play";
 
 export async function generateMetadata({
@@ -35,18 +35,12 @@ export default async function OpeningPlayPage({
 
   return (
     <div>
-      <section className="mx-auto max-w-3xl px-4 pt-8 sm:px-6 lg:px-8">
-        <Badge variant="brand" className="gap-1.5 px-3 py-1">
-          <Music className="size-3.5" />
-          {nav("opening")}
-        </Badge>
-        <h1 className="font-display mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          {t("title")}
-        </h1>
-        <p className="pretty mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {t("description")}
-        </p>
-      </section>
+      <PageIntro
+        icon={Music}
+        badge={nav("opening")}
+        title={t("title")}
+        description={t("description")}
+      />
 
       <OpeningPlay loggedIn={Boolean(user)} />
     </div>

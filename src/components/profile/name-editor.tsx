@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 
 export function NameEditor({ initialName }: { initialName: string }) {
   const t = useTranslations("profile");
+  const common = useTranslations("common");
   const errors = useTranslations("errors");
   const router = useRouter();
   const [editing, setEditing] = React.useState(false);
@@ -81,7 +82,7 @@ export function NameEditor({ initialName }: { initialName: string }) {
           setEditing(false);
         }}
         disabled={pending}
-        aria-label="Cancel"
+        aria-label={common("cancel")}
       >
         <X className="size-3.5" />
       </Button>

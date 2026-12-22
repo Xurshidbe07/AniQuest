@@ -351,7 +351,7 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Statistika */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 max-sm:[&>*:last-child]:col-span-2 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard
           label={t("stats.pending")}
           value={stats.draft}
@@ -380,7 +380,7 @@ export function AdminDashboard() {
       </div>
 
       <Tabs value={tab} onValueChange={handleTabChange} className="gap-5">
-        <TabsList className="h-auto flex-wrap">
+        <TabsList className="grid h-auto w-full grid-cols-2 max-sm:[&>button]:px-2 max-sm:[&>button]:text-[13px] sm:inline-flex sm:h-11 sm:w-fit [&_svg]:shrink-0">
           <TabsTrigger value="pending" data-testid="admin-tab-pending">
             <Clock className="size-3.5" /> {t("tabs.pending")}
             {stats.draft > 0 ? (
@@ -444,8 +444,7 @@ export function AdminDashboard() {
                 </Button>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+              <div className="flex justify-end">
                 <Button
                   type="button"
                   variant="outline"
@@ -731,7 +730,7 @@ function StatCard({
           {icon}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[11px] text-muted-foreground">{label}</p>
+          <p className="text-[11px] leading-tight text-muted-foreground">{label}</p>
           <p className="font-display text-2xl font-bold tabular-nums">{value}</p>
         </div>
       </CardContent>

@@ -124,9 +124,9 @@ export function LoginForm({
             <Sparkles className="size-3.5" /> Anime Quiz
           </span>
           <h2 className="font-display mt-8 text-4xl leading-tight font-bold text-balance">
-            {t("loginTitle")}
+            {t("promoTitle")}
           </h2>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-white/85">{t("loginSubtitle")}</p>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-white/85">{t("promoText")}</p>
         </div>
         <ul className="relative mt-10 space-y-4 text-sm">
           {[
@@ -147,8 +147,12 @@ export function LoginForm({
           <div className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-pink to-brand-violet text-white shadow-lg">
             <LogIn className="size-6" />
           </div>
-          <CardTitle className="text-2xl sm:text-3xl">{t("loginTitle")}</CardTitle>
-          <CardDescription className="mt-1 text-sm">{t("loginSubtitle")}</CardDescription>
+          <CardTitle className="text-2xl sm:text-3xl">
+            <h1>{t("loginTitle")}</h1>
+          </CardTitle>
+          <CardDescription className="mt-1 text-sm">
+            {hasOAuth ? t("loginSubtitle") : t("loginSubtitleDemo")}
+          </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-5 px-6 pb-7 sm:px-8">
@@ -190,11 +194,7 @@ export function LoginForm({
                 </Button>
               ) : null}
             </div>
-          ) : (
-            <p className="rounded-xl border border-dashed border-border bg-muted/40 px-3.5 py-3 text-xs leading-relaxed text-muted-foreground">
-              {t("oauthNotConfigured")}
-            </p>
-          )}
+          ) : null}
 
           {hasOAuth && providers.demo ? (
             <div className="relative py-1">
@@ -267,8 +267,8 @@ export function LoginForm({
                 )}
               </Button>
             </form>
-          ) : (
-            <p className="text-xs leading-relaxed text-muted-foreground">{t("demoDisabled")}</p>
+          ) : hasOAuth ? null : (
+            <p className="text-xs leading-relaxed text-muted-foreground">{t("unavailable")}</p>
           )}
 
           <div className="flex flex-col items-center gap-2 border-t border-border/70 pt-4 text-center">

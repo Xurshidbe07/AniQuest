@@ -163,7 +163,7 @@ export function GuestProfile() {
                     <Icon className={`size-5 ${item.color}`} />
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate text-xs text-muted-foreground">{item.label}</p>
+                    <p className="text-xs leading-tight text-muted-foreground">{item.label}</p>
                     <p className="font-display text-2xl font-bold tabular-nums">{item.value}</p>
                   </div>
                 </CardContent>

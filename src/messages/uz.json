@@ -51,7 +51,8 @@
     "comingSoon": "Tez orada",
     "optional": "ixtiyoriy",
     "sources": "Manbalar",
-    "skipToContent": "Asosiy kontentga o‘tish"
+    "skipToContent": "Asosiy kontentga o‘tish",
+    "closeDialog": "Oynani yopish"
   },
   "difficulty": {
     "1": "Yengil",
@@ -113,7 +114,10 @@
       "streak": "Joriy streak",
       "bestStreak": "Eng yaxshi streak",
       "cta": "Challenge’ni boshlash",
-      "viewResult": "Natijani ko‘rish"
+      "viewResult": "Natijani ko‘rish",
+      "attemptLabel": "Urinish",
+      "attemptValue": "Kuniga 1",
+      "resetLabel": "Yangilanadi (Toshkent)"
     },
     "featuresTitle": "Nega Anime Quiz?",
     "features": {
@@ -147,7 +151,8 @@
     },
     "ctaTitle": "Bilimingizni sinashga tayyormisiz?",
     "ctaSubtitle": "Ro‘yxatdan o‘tish shart emas — birinchi raundni hoziroq boshlang.",
-    "sourceCredit": "Ma’lumotlar AniList va AnimeThemes’dan olinadi. Anime nomlari va tasvirlari o‘z egalariga tegishli."
+    "sourceCredit": "Ma’lumotlar AniList va AnimeThemes’dan olinadi. Anime nomlari va tasvirlari o‘z egalariga tegishli.",
+    "heroBlur": "Xiralik: 1-daraja"
   },
   "play": {
     "character": {
@@ -170,7 +175,7 @@
       "pause": "To‘xtatish",
       "replay": "Qaytadan",
       "stage": "{seconds} soniyalik parcha",
-      "openNext": "Keyingi bosqich (+{seconds}s)",
+      "openNext": "Keyingi bosqich ({seconds}s)",
       "bonusPlaceholder": "Bonus: qo‘shiq nomi (ixtiyoriy)",
       "answerPlaceholder": "Anime nomini kiriting...",
       "bonusLabel": "Bonus: qo‘shiq nomi",
@@ -442,15 +447,13 @@
     "discord": "Discord bilan davom etish",
     "or": "yoki",
     "demoTitle": "Demo rejimida kirish",
-    "demoDescription": "OAuth kalitlari sozlanmagan lokal muhit uchun. Email kiriting — hisob avtomatik yaratiladi. Admin panel uchun admin@animequiz.uz dan foydalaning.",
+    "demoDescription": "Ism va email kiriting — hisob avtomatik yaratiladi.",
     "nameLabel": "Ismingiz",
     "namePlaceholder": "Masalan: Aziz",
     "emailLabel": "Email",
     "emailPlaceholder": "siz@example.com",
     "demoSubmit": "Demo hisob bilan kirish",
     "loggingIn": "Kirilmoqda...",
-    "oauthNotConfigured": "Bu provayder hali sozlanmagan. Iltimos, demo kirishdan foydalaning yoki .env faylida OAuth kalitlarini ko‘rsating.",
-    "demoDisabled": "Demo kirish o‘chirilgan. Google yoki Discord orqali kiring.",
     "signInError": "Kirish amalga oshmadi. Qayta urinib ko‘ring.",
     "invalidEmail": "To‘g‘ri email manzil kiriting.",
     "nameTooShort": "Ism kamida 2 ta belgidan iborat bo‘lsin.",
@@ -459,7 +462,11 @@
     "continueAsGuest": "Mehmon sifatida davom etish",
     "loggedOut": "Hisobdan chiqdingiz.",
     "benefitProgress": "XP, daraja va o‘yin natijalari profilingizda saqlanadi.",
-    "benefitStreak": "Kunlik challenge’da streakni saqlang va reytingda ko‘tariling."
+    "benefitStreak": "Kunlik challenge’da streakni saqlang va reytingda ko‘tariling.",
+    "loginSubtitleDemo": "XP, daraja, streak va reytingdagi o‘rningiz saqlanadi.",
+    "promoTitle": "Natijangiz yo‘qolmasin",
+    "promoText": "Qahramon, opening, trivia va kunlik challenge — barchasi bitta hisobda.",
+    "unavailable": "Hozircha hisobga kirish imkoni yo‘q. Mehmon sifatida o‘ynashingiz mumkin."
   },
   "admin": {
     "title": "Admin panel",
