@@ -1,0 +1,12 @@
+node_modules
+.next
+coverage
+playwright-report
+test-results
+.local
+.cache
+package-lock.json
+prisma/migrations
+data
+public
+*.md
