@@ -241,4 +241,7 @@ Test foydalanuvchilari (`*@example.com`), ularning sessiyalari va test hisobotla
 
 ## 12. Push natijasi
 
-_(commit/push bajarilgandan keyin to‘ldiriladi)_
+- `main` branch `origin` (`https://github.com/Xurshidbe07/AniQuest.git`) ga muvaffaqiyatli push qilindi: `7a148b7..b5ac026  main -> main` (188 ta fayl kuzatiladi, `.env`, `.local/`, `backups/`, `node_modules/`, `.next/` git’ga kirmagan).
+- Oxirgi commit: `b5ac026` — "Anime Quiz 1.1: to'liq platforma (11 bosqich), Lighthouse optimizatsiyalari, e2e va hujjatlar". Oldingi commitlar: `7a148b7` (asosiy manba + README), `38a8f73` (Initial commit).
+- Tekshirish: `git ls-remote origin` → `refs/heads/main = b5ac026…`, `git status` toza.
+- Repozitoriy: <https://github.com/Xurshidbe07/AniQuest>.
