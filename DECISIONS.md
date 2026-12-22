@@ -179,7 +179,8 @@ Har bir bosqich yakunida yangilanadi.
 - **Xatolik chegaralari:** `src/app/[locale]/error.tsx` (i18n `errors.boundaryTitle/boundaryDescription/goHome` + `common.retry`), `src/app/global-error.tsx` (statik uch tilda).
 - **Analitika/monitoring:** `src/components/analytics.tsx` — `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` yoki `NEXT_PUBLIC_POSTHOG_KEY` bo‘lsa script yuklanadi, aks holda hech narsa; `src/lib/monitoring.ts` — `SENTRY_DSN`/`NEXT_PUBLIC_SENTRY_DSN` bo‘lsa Sentry Envelope API’ga yuboradi, `src/instrumentation.ts` `onRequestError` server xatolarini ushlaydi. SDK qo‘shilmadi — paket hajmi va build barqarorligi uchun yengil yechim.
 - **E2E:** Playwright (`playwright.config.ts`, `tests/e2e/*.spec.ts`) — home/SEO/theme/locale, character, trivia, opening, daily, leaderboard, admin, a11y/mobil. `webServer` mavjud serverni qayta ishlatadi (`reuseExistingServer: true`), CI’da `PLAYWRIGHT_WEB_SERVER_COMMAND="npm run start"`.
-- **Lighthouse:** mobil strategiya, production build (`npm run build && npm run start`) ustida o‘lchanadi; natijalar `HANDOVER.md` da.
+- **Lighthouse:** mobil strategiya, production build (`npm run build && npm run start`) ustida o'lchanadi; natijalar `HANDOVER.md` da.
+- **Lighthouse optimizatsiyalari:** birinchi o'lchov 71 (TBT 1.5 s, Style & Layout 2.4 s). `blur-3xl`/`backdrop-blur` qatlamlari statik radial gradientlarga almashtirildi (`.bg-hero-glow`), `.glass` blur faqat `min-width: 768px` da, `text-rendering: optimizeLegibility` olib tashlandi, Sonner `<Toaster>` `next/dynamic` (`ssr: false`) orqali alohida chunkda (`src/components/themed-toaster.tsx`). Natija: bosh sahifa 96–99, barcha sahifalar ≥ 96, accessibility 100. Mehmon profili hero'si SSR'dan chiqadi (`guest-profile.tsx`) — LCP 3.5 s → 0.8 s. O'lchovlar CPU yuklamasiga sezgir (bir xil build 70–99 oralig'ida o'lchangan), shuning uchun tinch muhitda o'lchash tavsiya etiladi.
 
 ---
 
