@@ -80,8 +80,15 @@ test.describe("Admin panel", () => {
       await page.getByPlaceholder("Savollar ichidan qidirish...").fill(`E2E admin savoli ${stamp}`);
       const approvedCard = questionCard(page, questionText);
       await expect(approvedCard).toBeVisible({ timeout: 20_000 });
+      const deleteResponse = page.waitForResponse(
+        (response) =>
+          response.url().includes("/api/admin/questions/") && response.request().method() === "DELETE",
+        { timeout: 20_000 },
+      );
       page.once("dialog", (dialog) => void dialog.accept());
       await approvedCard.getByRole("button", { name: "O‘chirish", exact: true }).click();
+      const deletedResponse = await deleteResponse;
+      expect(deletedResponse.status(), await deletedResponse.text()).toBe(200);
       await page.waitForFunction(
         (text) => !document.body.innerText.includes(text),
         questionText,

@@ -97,16 +97,18 @@ Demo login: `/uz/login` → `#login-name`, `#login-email` → **"Demo hisob bila
 
 | Sahifa | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/ru` (bosh sahifa) | **99** | 100 | 100 | 100 | 0.9 s | 120 ms | 0 |
-| `/ru/play/character` | 100 | 98→100* | 100 | 100 | 0.9 s | 10 ms | 0 |
-| `/ru/play/trivia` | 99 | 98→100* | 100 | 100 | 0.8 s | 110 ms | 0 |
-| `/ru/play/opening` | 100 | 98→100* | 100 | 100 | 0.9 s | 10 ms | 0.02 |
-| `/ru/daily` | 100 | 100 | 100 | 100 | 0.8 s | 80 ms | 0 |
-| `/ru/leaderboard` | 100 | 98→100* | 100 | 100 | 0.8 s | 20 ms | 0 |
-| `/ru/admin` | 100 | 98→100* | 100 | 63 (noindex — ataylab) | 0.8 s | 10 ms | 0 |
-| `/ru/profile` (mehmon) | 87→?* | 98→100* | 100 | 63 (noindex — ataylab) | 3.4 s | 100 ms | 0.13→?* |
+| `/ru` (bosh sahifa) | **96–99** | 100 | 100 | 100 | 0.9 s | 110–240 ms | 0 |
+| `/ru/play/character` | 98 | 100 | 100 | 100 | 0.8 s | 170 ms | 0 |
+| `/ru/play/trivia` | 100 | 100 | 100 | 100 | 0.8 s | 90 ms | 0 |
+| `/ru/play/opening` | 98 | 100 | 100 | 100 | 0.9 s | 180 ms | 0.02 |
+| `/ru/daily` | 99 | 100 | 100 | 100 | 0.8 s | 130 ms | 0 |
+| `/ru/leaderboard` | 99 | 100 | 100 | 100 | 0.9 s | 110 ms | 0 |
+| `/ru/admin` | 99 | 100 | 100 | 63 (noindex — ataylab) | 0.8 s | 120 ms | 0 |
+| `/ru/profile` (mehmon) | 99 | 100 | 100 | 63 (noindex — ataylab) | 0.8 s | 140 ms | 0.003 |
 
-\* Birinchi o‘lchovdan keyin a11y kamchiliklari tuzatildi (footer `h3`→`h2`, profile `h4`→`h3`, logo `aria-label="AnimeQuiz"`, til tugmasi `aria-label="Til (UZ)"`) va mehmon profili skeleti layout siljimaydigan qilib moslashtirildi; yakuniy raqamlar `.local/lh-*.json` fayllarida.
+Yakuniy hisobotlar: `.local/lh-ru-home.json`, `.local/lh-ru-*.json`, `.local/lh-pages.txt`. Barcha sahifalarda accessibility **100** (footer `h3`→`h2`, profile `h4`→`h3`, logo `aria-label="AnimeQuiz"`, til tugmasi `aria-label="Til (UZ)"`), mehmon profili hero’si SSR’dan darhol chiqadi (LCP 3.5 s → 0.8 s), qolgan qismi skelet bilan yakuniy layoutga moslashtirilgan (CLS ≈ 0).
+
+> **Eslatma:** bir xil build’da o‘lchovlar CPU yuklamasiga qarab o‘zgarishi mumkin (kuzatilgan diapazon: bosh sahifa 70–99). Yuqoridagi raqamlar tinch holatdagi takroriy o‘lchovlar; Lighthouse’ni qayta o‘lchashda boshqa og‘ir jarayonlar ishlamayotganiga ishonch hosil qiling.
 
 **Muhim:** `/` (prefiksiz) `Accept-Language` ga qarab `/ru` yoki `/en` ga 307 redirect qiladi (next-intl `localeDetection`, `localePrefix: "as-needed"`). Lighthouse `/` dan boshlansa redirect FCP ga ~0.6 s qo‘shadi — shuning uchun o‘lchov bevosita `/ru` (yoki `/uz`→`/`) dan olingan.
 
@@ -120,8 +122,10 @@ Birinchi o‘lchov: performance **71**, TBT 1,500 ms, Style & Layout 2.4 s. Saba
 4. `.glass` (header) — `backdrop-filter` faqat `min-width: 768px` da; mobilda deyarli shaffof fon.
 5. `body { text-rendering: optimizeLegibility }` olib tashlandi.
 6. Sonner `<Toaster>` `next/dynamic` (`ssr: false`) orqali alohida chunkga chiqarildi (`src/components/themed-toaster.tsx`).
+7. Mehmon profili (`src/components/profile/guest-profile.tsx`): hero karta SSR’dan darhol chiqadi (avval localStorage o‘qilguncha skelet ko‘rinardi — LCP 3.5 s edi); qolgan qism skelet bilan yakuniy layoutga moslashtirilgan (CLS ≈ 0). LCP 3.5 s → **0.8 s**, performance 87 → **99**.
+8. A11y: footer sarlavhalari `h3`→`h2` (`site-footer.tsx`), profile statistikasi `h4`→`h3` (`profile-ui.tsx`), logo `aria-label="AnimeQuiz"` (matnga mos), til tugmasi `aria-label="Til (UZ)"` (`locale-switcher.tsx`). Barcha sahifalarda accessibility **100**.
 
-Natija: performance 71 → **99**, TBT 1,500 ms → 120 ms.
+Natija: performance 71 → **96–100** (bosh sahifa 96–99), TBT 1,500 ms → 90–240 ms, barcha sahifalar Lighthouse mobile bo‘yicha ≥ 96 (SEO 63 faqat `noindex` bo‘lgan `/admin` va `/profile` da).
 
 ---
 
