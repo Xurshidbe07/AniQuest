@@ -90,7 +90,7 @@ Demo login: `/uz/login` → `#login-name`, `#login-email` → **"Demo hisob bila
 | `npm.cmd run typecheck` | ✅ |
 | `npm.cmd run test` | ✅ 7 fayl, **108** test |
 | `npm.cmd run build` | ✅ 41 sahifa, xatosiz |
-| `npm.cmd run test:e2e` (prod build ustida) | ✅ **20/20** test, 1.1 daqiqa |
+| `npm.cmd run test:e2e` (prod build ustida) | ✅ **20/20** test, 1.9 daqiqa (`.local/e2e-prod.txt`) |
 | `npm.cmd run db:backup` | ✅ `backups/anime_quiz-*.sql.gz` (~1.07 MB gzip, 0.7 s) |
 
 ### Lighthouse (mobile, `next start`, production build)
@@ -151,12 +151,12 @@ Natija: performance 71 → **96–100** (bosh sahifa 96–99), TBT 1,500 ms → 
 
 `User`, `Account`, `Session`, `VerificationToken`, `Anime`, `Character`, `Question`, `QuestionOption`, `Opening`, `GameSession`, `GameRound`, `DailyChallenge`, `DailyEntry`, `UserStats`, `Report` (+ migratsiyalar: `20261218174656_init`, `20261218174700_trgm_indexes`).
 
-### Lokal DB holati (2026-12-20, test tozalashdan oldin)
+### Lokal DB holati (2026-12-22, test tozalashdan keyin)
 
 - anime **1000**, characters **5823**, questions **1137** (approved 1137: uz 379, ru 379, en 379), openings ready **20**
-- users **14** (admin + 13 test foydalanuvchi), game sessions **35** (finished 29), daily challenges **2** (2026-12-19, 2026-12-20), daily entries **9**, reports **10** (barchasi test skriptlaridan)
+- users **1** (faqat `admin@animequiz.uz`), game sessions **28** (finished 23 — mehmon sessiyalari), daily challenges **3** (2026-12-19, 2026-12-20, 2026-12-22), daily entries **0**, reports **0**
 
-Test foydalanuvchilari (`*@example.com`), ularning sessiyalari va test hisobotlari yakunda tozalandi (agar tozalanmagan bo‘lsa: `DELETE FROM users WHERE email LIKE '%@example.com'; DELETE FROM reports;` va `npm run leaderboard:rebuild`).
+Test foydalanuvchilari (`*@example.com`), ularning sessiyalari, kunlik yozuvlari va test hisobotlari tozalandi (`.local/cleanup-test-data.mjs`), so‘ng `npm run leaderboard:rebuild` bajarildi. Har bir e2e yugurishi yangi test foydalanuvchilarini yaratadi — ularni xuddi shu skript bilan tozalash mumkin.
 
 ---
 
