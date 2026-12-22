@@ -189,28 +189,110 @@ function uniqueAnimeByTitle(anime: GenAnime[], excludeTitles: string[]): GenAnim
   return out;
 }
 
+/** Berilgan shartga mos, franshizasi takrorlanmaydigan animelarni deterministik tanlaydi. */
+function pickDistinctAnime(
+  source: readonly GenAnime[],
+  options: {
+    seed: string;
+    count: number;
+    excludeTitles?: readonly string[];
+    filter?: (item: GenAnime) => boolean;
+  },
+): GenAnime[] {
+  const excluded = options.excludeTitles ?? [];
+  const seen = new Set<string>();
+  const candidates: GenAnime[] = [];
+  const picked: GenAnime[] = [];
+  const shuffled = seededShuffle([...source], options.seed);
+  for (const item of shuffled) {
+    if (picked.length >= options.count) break;
+    const title = displayTitle(item);
+    if (excluded.some((excludedTitle) => sameFranchise(title, excludedTitle))) continue;
+    if (picked.some((other) => sameFranchise(title, displayTitle(other)))) continue;
+    if (options.filter && !options.filter(item)) continue;
+    const key = normalizedTitleKey(title);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    candidates.push(item);
+    picked.push(item);
+  }
+  return candidates;
+}
+
+/** Bir xil ismli qahramonlarni chiqarib tashlab, deterministik tanlaydi. */
+function pickDistinctCharacters(
+  source: readonly GenCharacter[],
+  options: {
+    seed: string;
+    count: number;
+    excludeNames?: readonly string[];
+    filter?: (character: GenCharacter) => boolean;
+  },
+): GenCharacter[] {
+  const excluded = (options.excludeNames ?? []).map((name) =>
+    normalizedTitleKey(name),
+  );
+  const seen = new Set<string>();
+  const candidates: GenCharacter[] = [];
+  for (const character of source) {
+    if (options.filter && !options.filter(character)) continue;
+    const key = normalizedTitleKey(character.nameFull);
+    if (!key || seen.has(key) || excluded.includes(key)) continue;
+    seen.add(key);
+    candidates.push(character);
+  }
+  return seededShuffle(candidates, options.seed).slice(0, options.count);
+}
+
 export type TemplateKind =
   | "year"
   | "studio"
   | "genre"
+  | "genrePositive"
   | "format"
   | "episodes"
   | "decade"
+  | "sameStudio"
+  | "sameYear"
+  | "sameFormat"
+  | "moreEpisodes"
+  | "earlierPremiere"
   | "characterAnime"
+  | "animeCharacter"
+  | "animeCharacterMissing"
   | "music"
+  | "openingSong"
   | "plot";
 
+/**
+ * Standart holatda barcha anime qamrab olinadi (cheklov yo‘q).
+ * Testlarda yoki qisqartirilgan generatsiyada `limits` orqali kamaytirish mumkin.
+ */
+const UNLIMITED = 100_000;
+
 const DEFAULT_LIMITS: Record<TemplateKind, number> = {
-  year: 60,
-  studio: 60,
-  genre: 50,
-  format: 40,
-  episodes: 40,
-  decade: 35,
-  characterAnime: 50,
-  music: 100,
-  plot: 100,
+  year: UNLIMITED,
+  studio: UNLIMITED,
+  genre: UNLIMITED,
+  genrePositive: UNLIMITED,
+  format: UNLIMITED,
+  episodes: UNLIMITED,
+  decade: UNLIMITED,
+  sameStudio: UNLIMITED,
+  sameYear: UNLIMITED,
+  sameFormat: UNLIMITED,
+  moreEpisodes: UNLIMITED,
+  earlierPremiere: UNLIMITED,
+  characterAnime: UNLIMITED,
+  animeCharacter: UNLIMITED,
+  animeCharacterMissing: UNLIMITED,
+  music: UNLIMITED,
+  openingSong: UNLIMITED,
+  plot: UNLIMITED,
 };
+
+/** Har bir animedan qahramon savollariga kiradigan eng mashhur qahramonlar soni. */
+const DEFAULT_CHARACTERS_PER_ANIME = 2;
 
 export function generateTriviaQuestions(input: {
   anime: GenAnime[];
@@ -219,9 +301,15 @@ export function generateTriviaQuestions(input: {
   curatedPlots?: CuratedPlot[];
   /** Har bir shablondan olinadigan savollar soni (testlarni yengillashtirish uchun sozlanadi). */
   limits?: Partial<Record<TemplateKind, number>>;
+  /** Bir animedan qahramon savollariga kiritiladigan eng mashhur qahramonlar soni. */
+  charactersPerAnime?: number;
 }): LocalizedQuestion[] {
   const overrides = input.limits ?? {};
   const limits: Record<TemplateKind, number> = { ...DEFAULT_LIMITS, ...overrides };
+  const charactersPerAnime = Math.max(
+    1,
+    input.charactersPerAnime ?? DEFAULT_CHARACTERS_PER_ANIME,
+  );
   const anime = [...input.anime].sort(
     (a, b) => b.popularity - a.popularity || a.id.localeCompare(b.id),
   );
@@ -240,6 +328,36 @@ export function generateTriviaQuestions(input: {
     anime.map((a) => a.format).filter((f): f is string => Boolean(f && FORMAT_LABELS[f])),
   );
   const titleUniverse = anime.slice(0, 400);
+
+  const animeByStudio = new Map<string, GenAnime[]>();
+  const animeByYear = new Map<number, GenAnime[]>();
+  const animeByFormat = new Map<string, GenAnime[]>();
+  for (const item of anime) {
+    const studioKey = item.studio?.trim().toLowerCase();
+    if (studioKey) {
+      const list = animeByStudio.get(studioKey);
+      if (list) list.push(item);
+      else animeByStudio.set(studioKey, [item]);
+    }
+    if (item.year != null) {
+      const list = animeByYear.get(item.year);
+      if (list) list.push(item);
+      else animeByYear.set(item.year, [item]);
+    }
+    if (item.format && FORMAT_LABELS[item.format]) {
+      const list = animeByFormat.get(item.format);
+      if (list) list.push(item);
+      else animeByFormat.set(item.format, [item]);
+    }
+  }
+
+  const charactersByAnime = new Map<string, GenCharacter[]>();
+  const knownCharacters = characters.filter((character) => byId.has(character.animeId));
+  for (const character of knownCharacters) {
+    const list = charactersByAnime.get(character.animeId);
+    if (list) list.push(character);
+    else charactersByAnime.set(character.animeId, [character]);
+  }
 
   const questions: LocalizedQuestion[] = [];
 
@@ -505,10 +623,11 @@ export function generateTriviaQuestions(input: {
       const item = byId.get(character.animeId)!;
       const key = `gen:character-anime:${character.id}`;
       const correctTitle = displayTitle(item);
-      const distractors = seededShuffle(
-        uniqueAnimeByTitle(titleUniverse, [correctTitle]),
-        `${key}:d`,
-      ).slice(0, 3);
+      const distractors = pickDistinctAnime(titleUniverse, {
+        seed: `${key}:d`,
+        count: 3,
+        excludeTitles: [correctTitle],
+      });
       if (distractors.length < 3) continue;
       questions.push(
         finalizeQuestion({
@@ -615,6 +734,497 @@ export function generateTriviaQuestions(input: {
           optionValues: ordered.map((option) => ({ ...option })),
           text: { ...plot.question },
           explanation: { ...plot.explanation },
+        }),
+      );
+    });
+  }
+
+  /* ── 10. Janr (to‘g‘ri javob) ─────────────────────────────────────────── */
+  {
+    const pool = anime
+      .filter(
+        (a) =>
+          a.genres.length >= 1 &&
+          ALL_GENRES.filter((genre) => !a.genres.includes(genre)).length >= 3,
+      )
+      .slice(0, limits.genrePositive);
+    pool.forEach((item, index) => {
+      const key = `gen:genre-plus:${item.id}`;
+      const title = displayTitle(item);
+      const correct = seededShuffle(item.genres, `${key}:correct`)[0];
+      if (!correct) return;
+      const fakes = ALL_GENRES.filter((genre) => !item.genres.includes(genre));
+      const distractors = seededShuffle(fakes, `${key}:d`).slice(0, 3);
+      if (distractors.length < 3) return;
+      const list = item.genres.join(", ");
+      questions.push(
+        finalizeQuestion({
+          dedupeKeyBase: key,
+          category: "general",
+          difficulty: difficultyAt(index, pool.length),
+          animeId: item.id,
+          source: "generator",
+          optionValues: [correct, ...distractors].map((value) => perLocale(() => value)),
+          text: perLocale((locale) =>
+            locale === "uz"
+              ? `Quyidagi janrlardan qaysi biri ${quoted(title, locale)} animening janrlariga kiradi?`
+              : locale === "ru"
+                ? `Какой из перечисленных жанров относится к жанрам аниме ${quoted(title, locale)}?`
+                : `Which of the following genres is one of the genres of ${quoted(title, locale)}?`,
+          ),
+          explanation: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(title, locale)} janrlari: ${list}. «${correct}» shu ro‘yxatda bor.`
+              : locale === "ru"
+                ? `Жанры ${quoted(title, locale)}: ${list}. «${correct}» входит в этот список.`
+                : `The genres of ${quoted(title, locale)} are ${list}. “${correct}” is among them.`,
+          ),
+        }),
+      );
+    });
+  }
+
+  /* ── 11. Bir xil studiya ──────────────────────────────────────────────── */
+  {
+    const pool = anime
+      .filter(
+        (a) =>
+          Boolean(a.studio?.trim()) &&
+          (animeByStudio.get(a.studio!.trim().toLowerCase())?.length ?? 0) >= 2,
+      )
+      .slice(0, limits.sameStudio);
+    let added = 0;
+    for (const item of pool) {
+      if (added >= limits.sameStudio) break;
+      const key = `gen:same-studio:${item.id}`;
+      const title = displayTitle(item);
+      const studio = item.studio!.trim();
+      const studioKey = studio.toLowerCase();
+      const sameStudioList = animeByStudio.get(studioKey) ?? [];
+      const correct = pickDistinctAnime(sameStudioList, {
+        seed: `${key}:correct`,
+        count: 1,
+        excludeTitles: [title],
+        filter: (candidate) => candidate.id !== item.id,
+      })[0];
+      if (!correct) continue;
+      const correctTitle = displayTitle(correct);
+      const distractors = pickDistinctAnime(titleUniverse, {
+        seed: `${key}:d`,
+        count: 3,
+        excludeTitles: [title, correctTitle],
+        filter: (candidate) => (candidate.studio?.trim().toLowerCase() ?? "") !== studioKey,
+      });
+      if (distractors.length < 3) continue;
+      questions.push(
+        finalizeQuestion({
+          dedupeKeyBase: key,
+          category: "studios",
+          difficulty: difficultyAt(added, pool.length),
+          animeId: item.id,
+          source: "generator",
+          optionValues: [correct, ...distractors].map((candidate) =>
+            perLocale(() => displayTitle(candidate)),
+          ),
+          text: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(title, locale)} bilan bir xil studiyada qaysi anime ishlangan?`
+              : locale === "ru"
+                ? `Какое из этих аниме создано той же студией, что и ${quoted(title, locale)}?`
+                : `Which of these anime was produced by the same studio as ${quoted(title, locale)}?`,
+          ),
+          explanation: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(title, locale)} va ${quoted(correctTitle, locale)} — ${studio} studiyasi ishlari.`
+              : locale === "ru"
+                ? `${quoted(title, locale)} и ${quoted(correctTitle, locale)} созданы студией ${studio}.`
+                : `${quoted(title, locale)} and ${quoted(correctTitle, locale)} were produced by ${studio}.`,
+          ),
+        }),
+      );
+      added++;
+    }
+  }
+
+  /* ── 12. Bir xil yil ──────────────────────────────────────────────────── */
+  {
+    const pool = anime
+      .filter(
+        (a) =>
+          a.year != null && (animeByYear.get(a.year)?.length ?? 0) >= 2,
+      )
+      .slice(0, limits.sameYear);
+    let added = 0;
+    for (const item of pool) {
+      if (added >= limits.sameYear) break;
+      const year = item.year!;
+      const key = `gen:same-year:${item.id}`;
+      const title = displayTitle(item);
+      const correct = pickDistinctAnime(animeByYear.get(year) ?? [], {
+        seed: `${key}:correct`,
+        count: 1,
+        excludeTitles: [title],
+        filter: (candidate) => candidate.id !== item.id,
+      })[0];
+      if (!correct) continue;
+      const correctTitle = displayTitle(correct);
+      const distractors = pickDistinctAnime(titleUniverse, {
+        seed: `${key}:d`,
+        count: 3,
+        excludeTitles: [title, correctTitle],
+        filter: (candidate) => candidate.year != null && candidate.year !== year,
+      });
+      if (distractors.length < 3) continue;
+      questions.push(
+        finalizeQuestion({
+          dedupeKeyBase: key,
+          category: "general",
+          difficulty: difficultyAt(added, pool.length),
+          animeId: item.id,
+          source: "generator",
+          optionValues: [correct, ...distractors].map((candidate) =>
+            perLocale(() => displayTitle(candidate)),
+          ),
+          text: perLocale((locale) =>
+            locale === "uz"
+              ? `Qaysi anime ${quoted(title, locale)} bilan bir xil yilda chiqqan?`
+              : locale === "ru"
+                ? `Какое аниме вышло в том же году, что и ${quoted(title, locale)}?`
+                : `Which anime premiered in the same year as ${quoted(title, locale)}?`,
+          ),
+          explanation: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(title, locale)} va ${quoted(correctTitle, locale)} — ikkalasi ham ${year}-yilda chiqqan.`
+              : locale === "ru"
+                ? `${quoted(title, locale)} и ${quoted(correctTitle, locale)} вышли в ${year} году.`
+                : `${quoted(title, locale)} and ${quoted(correctTitle, locale)} both premiered in ${year}.`,
+          ),
+        }),
+      );
+      added++;
+    }
+  }
+
+  /* ── 13. Bir xil format ───────────────────────────────────────────────── */
+  {
+    const pool = anime
+      .filter(
+        (a) =>
+          Boolean(a.format && FORMAT_LABELS[a.format]) &&
+          (animeByFormat.get(a.format!)?.length ?? 0) >= 2,
+      )
+      .slice(0, limits.sameFormat);
+    let added = 0;
+    for (const item of pool) {
+      if (added >= limits.sameFormat) break;
+      const format = item.format!;
+      const key = `gen:same-format:${item.id}`;
+      const title = displayTitle(item);
+      const correct = pickDistinctAnime(animeByFormat.get(format) ?? [], {
+        seed: `${key}:correct`,
+        count: 1,
+        excludeTitles: [title],
+        filter: (candidate) => candidate.id !== item.id,
+      })[0];
+      if (!correct) continue;
+      const correctTitle = displayTitle(correct);
+      const distractors = pickDistinctAnime(titleUniverse, {
+        seed: `${key}:d`,
+        count: 3,
+        excludeTitles: [title, correctTitle],
+        filter: (candidate) => candidate.format !== format,
+      });
+      if (distractors.length < 3) continue;
+      const label = FORMAT_LABELS[format]!;
+      questions.push(
+        finalizeQuestion({
+          dedupeKeyBase: key,
+          category: "general",
+          difficulty: difficultyAt(added, pool.length),
+          animeId: item.id,
+          source: "generator",
+          optionValues: [correct, ...distractors].map((candidate) =>
+            perLocale(() => displayTitle(candidate)),
+          ),
+          text: perLocale((locale) =>
+            locale === "uz"
+              ? `Qaysi anime ${quoted(title, locale)} bilan bir xil formatda chiqqan?`
+              : locale === "ru"
+                ? `Какое аниме выпущено в том же формате, что и ${quoted(title, locale)}?`
+                : `Which anime has the same format as ${quoted(title, locale)}?`,
+          ),
+          explanation: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(title, locale)} va ${quoted(correctTitle, locale)} — ikkalasi ham ${label.uz}.`
+              : locale === "ru"
+                ? `${quoted(title, locale)} и ${quoted(correctTitle, locale)} — оба ${label.ru}.`
+                : `${quoted(title, locale)} and ${quoted(correctTitle, locale)} are both ${label.en}.`,
+          ),
+        }),
+      );
+      added++;
+    }
+  }
+
+  /* ── 14. Ko‘proq epizod ───────────────────────────────────────────────── */
+  {
+    const pool = anime
+      .filter((a) => a.episodes != null && a.episodes >= 2)
+      .slice(0, limits.moreEpisodes);
+    let added = 0;
+    for (const item of pool) {
+      if (added >= limits.moreEpisodes) break;
+      const episodes = item.episodes!;
+      const key = `gen:more-episodes:${item.id}`;
+      const title = displayTitle(item);
+      const correct = pickDistinctAnime(anime, {
+        seed: `${key}:correct`,
+        count: 1,
+        excludeTitles: [title],
+        filter: (candidate) => candidate.episodes != null && candidate.episodes > episodes,
+      })[0];
+      if (!correct) continue;
+      const correctTitle = displayTitle(correct);
+      const distractors = pickDistinctAnime(anime, {
+        seed: `${key}:d`,
+        count: 3,
+        excludeTitles: [title, correctTitle],
+        filter: (candidate) => candidate.episodes != null && candidate.episodes < episodes,
+      });
+      if (distractors.length < 3) continue;
+      questions.push(
+        finalizeQuestion({
+          dedupeKeyBase: key,
+          category: "general",
+          difficulty: difficultyAt(added, pool.length),
+          animeId: item.id,
+          source: "generator",
+          optionValues: [correct, ...distractors].map((candidate) =>
+            perLocale(() => displayTitle(candidate)),
+          ),
+          text: perLocale((locale) =>
+            locale === "uz"
+              ? `Quyidagi animelardan qaysi birida ${quoted(title, locale)} dan ko‘proq qism bor?`
+              : locale === "ru"
+                ? `В каком из этих аниме больше эпизодов, чем в ${quoted(title, locale)}?`
+                : `Which of these anime has more episodes than ${quoted(title, locale)}?`,
+          ),
+          explanation: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(title, locale)} — ${episodes} qism, ${quoted(correctTitle, locale)} esa ${correct.episodes} qism.`
+              : locale === "ru"
+                ? `В ${quoted(title, locale)} — ${episodes} эпизодов, а в ${quoted(correctTitle, locale)} — ${correct.episodes}.`
+                : `${quoted(title, locale)} has ${episodes} episodes, while ${quoted(correctTitle, locale)} has ${correct.episodes}.`,
+          ),
+        }),
+      );
+      added++;
+    }
+  }
+
+  /* ── 15. Avvalroq chiqqan anime ───────────────────────────────────────── */
+  {
+    const pool = anime.filter((a) => a.year != null).slice(0, limits.earlierPremiere);
+    let added = 0;
+    for (const item of pool) {
+      if (added >= limits.earlierPremiere) break;
+      const year = item.year!;
+      const key = `gen:earlier:${item.id}`;
+      const title = displayTitle(item);
+      const correct = pickDistinctAnime(anime, {
+        seed: `${key}:correct`,
+        count: 1,
+        excludeTitles: [title],
+        filter: (candidate) => candidate.year != null && candidate.year < year,
+      })[0];
+      if (!correct) continue;
+      const correctTitle = displayTitle(correct);
+      const distractors = pickDistinctAnime(anime, {
+        seed: `${key}:d`,
+        count: 3,
+        excludeTitles: [title, correctTitle],
+        filter: (candidate) => candidate.year != null && candidate.year > year,
+      });
+      if (distractors.length < 3) continue;
+      questions.push(
+        finalizeQuestion({
+          dedupeKeyBase: key,
+          category: "general",
+          difficulty: difficultyAt(added, pool.length),
+          animeId: item.id,
+          source: "generator",
+          optionValues: [correct, ...distractors].map((candidate) =>
+            perLocale(() => displayTitle(candidate)),
+          ),
+          text: perLocale((locale) =>
+            locale === "uz"
+              ? `Quyidagi animelardan qaysi biri ${quoted(title, locale)} dan oldin chiqqan?`
+              : locale === "ru"
+                ? `Какое из этих аниме вышло раньше, чем ${quoted(title, locale)}?`
+                : `Which of these anime premiered before ${quoted(title, locale)}?`,
+          ),
+          explanation: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(correctTitle, locale)} ${correct.year}-yilda, ${quoted(title, locale)} esa ${year}-yilda chiqqan.`
+              : locale === "ru"
+                ? `${quoted(correctTitle, locale)} вышло в ${correct.year} году, а ${quoted(title, locale)} — в ${year}.`
+                : `${quoted(correctTitle, locale)} premiered in ${correct.year}, before ${quoted(title, locale)} in ${year}.`,
+          ),
+        }),
+      );
+      added++;
+    }
+  }
+
+  /* ── 16. Anime → qahramon ─────────────────────────────────────────────── */
+  {
+    let added = 0;
+    for (const item of anime) {
+      if (added >= limits.animeCharacter) break;
+      const title = displayTitle(item);
+      const localCharacters = (charactersByAnime.get(item.id) ?? []).slice(
+        0,
+        charactersPerAnime,
+      );
+      for (const character of localCharacters) {
+        if (added >= limits.animeCharacter) break;
+        const key = `gen:anime-character:${character.id}`;
+        const distractors = pickDistinctCharacters(knownCharacters, {
+          seed: `${key}:d`,
+          count: 3,
+          excludeNames: [character.nameFull],
+          filter: (candidate) => candidate.animeId !== item.id,
+        });
+        if (distractors.length < 3) continue;
+        questions.push(
+          finalizeQuestion({
+            dedupeKeyBase: key,
+            category: "characters",
+            difficulty: difficultyAt(added, Math.min(limits.animeCharacter, knownCharacters.length)),
+            animeId: item.id,
+            source: "generator",
+            optionValues: [character, ...distractors].map((candidate) =>
+              perLocale(() => candidate.nameFull),
+            ),
+            text: perLocale((locale) =>
+              locale === "uz"
+                ? `Quyidagi qahramonlardan qaysi biri ${quoted(title, locale)} animening qahramoni?`
+                : locale === "ru"
+                  ? `Какой из этих персонажей — герой аниме ${quoted(title, locale)}?`
+                  : `Which of these characters is from the anime ${quoted(title, locale)}?`,
+            ),
+            explanation: perLocale((locale) =>
+              locale === "uz"
+                ? `${character.nameFull} — ${quoted(title, locale)} qahramoni.`
+                : locale === "ru"
+                  ? `${character.nameFull} — персонаж аниме ${quoted(title, locale)}.`
+                  : `${character.nameFull} is a character from the anime ${quoted(title, locale)}.`,
+            ),
+          }),
+        );
+        added++;
+      }
+    }
+  }
+
+  /* ── 17. Qaysi qahramon bu animeda yo‘q? ──────────────────────────────── */
+  {
+    let added = 0;
+    for (const item of anime) {
+      if (added >= limits.animeCharacterMissing) break;
+      const localCharacters = charactersByAnime.get(item.id) ?? [];
+      if (localCharacters.length < 3) continue;
+      const key = `gen:anime-character-missing:${item.id}`;
+      const title = displayTitle(item);
+      const locals = seededShuffle(localCharacters, `${key}:local`).slice(0, 3);
+      if (locals.length < 3) continue;
+      const outsider = pickDistinctCharacters(knownCharacters, {
+        seed: `${key}:out`,
+        count: 1,
+        excludeNames: locals.map((character) => character.nameFull),
+        filter: (candidate) => candidate.animeId !== item.id,
+      })[0];
+      if (!outsider) continue;
+      questions.push(
+        finalizeQuestion({
+          dedupeKeyBase: key,
+          category: "characters",
+          difficulty: difficultyAt(added, anime.length),
+          animeId: item.id,
+          source: "generator",
+          optionValues: [outsider, ...locals].map((candidate) =>
+            perLocale(() => candidate.nameFull),
+          ),
+          text: perLocale((locale) =>
+            locale === "uz"
+              ? `Quyidagi qahramonlardan qaysi biri ${quoted(title, locale)} animeda yo‘q?`
+              : locale === "ru"
+                ? `Какого из этих персонажей НЕТ в аниме ${quoted(title, locale)}?`
+                : `Which of these characters is NOT from the anime ${quoted(title, locale)}?`,
+          ),
+          explanation: perLocale((locale) =>
+            locale === "uz"
+              ? `${outsider.nameFull} — boshqa animening qahramoni; qolgan uchtasi ${quoted(title, locale)} dan.`
+              : locale === "ru"
+                ? `${outsider.nameFull} — персонаж другого аниме; остальные трое — из ${quoted(title, locale)}.`
+                : `${outsider.nameFull} is from another anime; the other three are from ${quoted(title, locale)}.`,
+          ),
+        }),
+      );
+      added++;
+    }
+  }
+
+  /* ── 18. Anime → opening qo‘shig‘i (qo‘lda tanlangan) ─────────────────── */
+  {
+    const songs = (input.curatedSongs ?? [])
+      .map((song) => ({ song, item: byRomaji.get(song.animeRomaji) }))
+      .filter((entry): entry is { song: CuratedSong; item: GenAnime } => Boolean(entry.item))
+      .sort(
+        (a, b) =>
+          b.item.popularity - a.item.popularity || a.song.id.localeCompare(b.song.id),
+      )
+      .slice(0, limits.openingSong);
+    songs.forEach(({ song, item }, index) => {
+      const key = `gen:opening-song:${song.id}`;
+      const title = displayTitle(item);
+      const kind = SONG_KIND_LABELS[song.kind];
+      const distractorSongs = seededShuffle(
+        songs.filter(
+          (other) =>
+            other.song.id !== song.id &&
+            other.item.id !== item.id &&
+            other.song.song.toLowerCase() !== song.song.toLowerCase(),
+        ),
+        `${key}:d`,
+      )
+        .slice(0, 3)
+        .map((other) => other.song.song);
+      if (distractorSongs.length < 3) return;
+      questions.push(
+        finalizeQuestion({
+          dedupeKeyBase: key,
+          category: "music",
+          difficulty: difficultyAt(index, songs.length),
+          animeId: item.id,
+          source: "curated",
+          optionValues: [song.song, ...distractorSongs].map((value) =>
+            perLocale(() => value),
+          ),
+          text: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(title, locale)} animening ${kind.uz} qo‘shig‘i qaysi?`
+              : locale === "ru"
+                ? `Какая песня звучит как ${kind.ru} в аниме ${quoted(title, locale)}?`
+                : `Which song serves as the ${kind.en} for the anime ${quoted(title, locale)}?`,
+          ),
+          explanation: perLocale((locale) =>
+            locale === "uz"
+              ? `${quoted(song.song, locale)} (${song.artist}) — ${quoted(title, locale)} animening ${kind.uz} qo‘shig‘i.`
+              : locale === "ru"
+                ? `${quoted(song.song, locale)} в исполнении ${song.artist} — ${kind.ru} аниме ${quoted(title, locale)}.`
+                : `${quoted(song.song, locale)} by ${song.artist} is the ${kind.en} theme of ${quoted(title, locale)}.`,
+          ),
         }),
       );
     });

@@ -215,7 +215,16 @@
       "guestNote": "Mehmon sifatida o‘ynayapsiz: natijalar faqat shu brauzerda saqlanadi. XP va reyting uchun hisobingizga kiring.",
       "memberNote": "Hisobingizga kirgansiz: XP, daraja va natijalar profilingizda saqlanadi.",
       "scoring": "Qiyinlik: x{multiplier} · Yordam: har biri −20% (maks. −60%) · Tezlik bonusi: +30% gacha",
-      "timer": "Har bir raund uchun vaqt: {seconds} soniya"
+      "timer": "Har bir raund uchun vaqt: {seconds} soniya",
+      "animeLabel": "Anime bo‘yicha savollar",
+      "animeHint": "Xohlagan animening nomini kiriting va ro‘yxatdan tanlang — barcha savollar shu anime haqida bo‘ladi.",
+      "animePlaceholder": "Anime nomini kiriting...",
+      "animeOptional": "Tanlanmasa, savollar barcha animelardan aralash beriladi.",
+      "animeClear": "Anime tanlovini bekor qilish",
+      "animeChecking": "Savollar tekshirilmoqda...",
+      "animeAvailable": "{count} ta savol mavjud",
+      "animeNotEnough": "Bu anime bo‘yicha yetarli savol yo‘q (kamida 5 ta kerak).",
+      "animeInfoError": "Savollar sonini aniqlab bo‘lmadi. Baribir urinib ko‘rishingiz mumkin."
     },
     "game": {
       "answerPlaceholder": "Javobni yozing...",
@@ -638,6 +647,7 @@
     "dailyAlreadyPlayed": "Siz bugungi challenge’da allaqachon qatnashgansiz.",
     "dailyNotReady": "Bugungi challenge hali tayyor emas. Birozdan so‘ng qayta urinib ko‘ring.",
     "noQuestions": "Bu shartlarga mos tasdiqlangan savollar topilmadi.",
+    "notEnoughQuestions": "Bu anime bo‘yicha tanlangan raundlar soniga yetarli savol yo‘q. Kamroq raund yoki boshqa anime tanlang.",
     "noCharacters": "Bu qiyinlikda qahramonlar topilmadi.",
     "noOpenings": "Hozircha openinglar mavjud emas.",
     "demoDisabled": "Demo kirish o‘chirilgan.",

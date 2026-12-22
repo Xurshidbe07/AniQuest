@@ -11,10 +11,12 @@ import {
   Play,
   Sparkles,
   UserRound,
+  X,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AutocompleteInput } from "@/components/game/autocomplete-input";
 import { cn } from "@/lib/utils";
 import { ALLOWED_ROUNDS, type Difficulty, type PlayableMode, type StartGameResponse } from "@/lib/game/types";
 import { DIFFICULTY_MULTIPLIERS, difficultyMultiplier } from "@/lib/game/scoring";
@@ -22,15 +24,26 @@ import { parseApiError, readJsonSafe } from "@/lib/client/api";
 
 const DIFFICULTIES: Difficulty[] = [1, 2, 3, 4, 5];
 
+type RoundCount = (typeof ALLOWED_ROUNDS)[number];
+
+type AnimeQuizInfo = {
+  anime: { id: string; title: string; titleRomaji: string; year: number | null };
+  totalQuestions: number;
+  allowedRounds: number[];
+};
+
 export function GameSetup({
   mode,
   loggedIn,
   timeLimitSec,
+  animePicker = false,
   onStarted,
 }: {
   mode: PlayableMode;
   loggedIn: boolean;
   timeLimitSec: number;
+  /** Faqat trivia uchun: anime tanlash (savollarni bitta anime bilan cheklash). */
+  animePicker?: boolean;
   onStarted: (data: StartGameResponse) => void;
 }) {
   const t = useTranslations("play.setup");
@@ -39,13 +52,76 @@ export function GameSetup({
   const locale = useLocale();
 
   const [difficulty, setDifficulty] = React.useState<Difficulty>(3);
-  const [rounds, setRounds] = React.useState<(typeof ALLOWED_ROUNDS)[number]>(10);
+  const [rounds, setRounds] = React.useState<RoundCount>(10);
   const [starting, setStarting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const inFlightRef = React.useRef(false);
 
+  const [animeQuery, setAnimeQuery] = React.useState("");
+  const [anime, setAnime] = React.useState<{ id: string; title: string } | null>(null);
+  const [animeInfo, setAnimeInfo] = React.useState<AnimeQuizInfo | null>(null);
+  const [animeChecking, setAnimeChecking] = React.useState(false);
+  const [animeInfoError, setAnimeInfoError] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!anime) {
+      setAnimeInfo(null);
+      setAnimeChecking(false);
+      setAnimeInfoError(false);
+      return;
+    }
+    const controller = new AbortController();
+    let cancelled = false;
+    setAnimeChecking(true);
+    setAnimeInfo(null);
+    setAnimeInfoError(false);
+
+    fetch(`/api/anime/${encodeURIComponent(anime.id)}/quiz?locale=${locale}`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("anime info failed");
+        return (await response.json()) as AnimeQuizInfo;
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setAnimeInfo(data);
+        setAnimeChecking(false);
+        const allowed = Array.isArray(data.allowedRounds) ? data.allowedRounds : [];
+        setRounds((previous) => {
+          if (allowed.includes(previous)) return previous;
+          const fallback = [...allowed]
+            .filter((value): value is RoundCount =>
+              (ALLOWED_ROUNDS as readonly number[]).includes(value),
+            )
+            .sort((a, b) => b - a)[0];
+          return fallback ?? previous;
+        });
+      })
+      .catch((fetchError: unknown) => {
+        if (cancelled) return;
+        if (fetchError instanceof DOMException && fetchError.name === "AbortError") return;
+        setAnimeChecking(false);
+        setAnimeInfoError(true);
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [anime, locale]);
+
+  const animeBlocked =
+    Boolean(anime) &&
+    (animeChecking || (animeInfo !== null && animeInfo.allowedRounds.length === 0));
+
+  function clearAnime() {
+    setAnime(null);
+    setAnimeQuery("");
+  }
+
   async function handleStart() {
-    if (inFlightRef.current) return;
+    if (inFlightRef.current || animeBlocked) return;
     inFlightRef.current = true;
     setStarting(true);
     setError(null);
@@ -53,7 +129,13 @@ export function GameSetup({
       const response = await fetch("/api/games", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, difficulty, rounds, locale }),
+        body: JSON.stringify({
+          mode,
+          difficulty,
+          rounds,
+          locale,
+          ...(animePicker && anime ? { animeId: anime.id } : {}),
+        }),
       });
       const data = await readJsonSafe(response);
       if (!response.ok) {
@@ -83,6 +165,70 @@ export function GameSetup({
         </CardHeader>
 
         <CardContent className="space-y-6 px-5 pb-7 sm:px-8 sm:pb-8">
+          {/* Anime tanlash (faqat trivia) */}
+          {animePicker ? (
+            <fieldset>
+              <legend className="text-sm font-semibold">{t("animeLabel")}</legend>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {t("animeHint")}
+              </p>
+              <div className="mt-2.5 flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <AutocompleteInput
+                    id="quiz-anime"
+                    value={animeQuery}
+                    onChange={(value) => {
+                      setAnimeQuery(value);
+                      if (anime && value !== anime.title) {
+                        setAnime(null);
+                      }
+                    }}
+                    onSelect={(selection) => {
+                      setAnime({ id: selection.id, title: selection.label });
+                    }}
+                    endpoint="anime"
+                    placeholder={t("animePlaceholder")}
+                    ariaLabel={t("animeLabel")}
+                    disabled={starting}
+                  />
+                </div>
+                {anime ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={clearAnime}
+                    disabled={starting}
+                    aria-label={t("animeClear")}
+                    title={t("animeClear")}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                ) : null}
+              </div>
+              <div className="mt-2 min-h-5 text-xs" aria-live="polite">
+                {anime && animeChecking ? (
+                  <span className="text-muted-foreground">{t("animeChecking")}</span>
+                ) : null}
+                {anime && animeInfo ? (
+                  animeInfo.allowedRounds.length > 0 ? (
+                    <span className="text-emerald-600 dark:text-emerald-400">
+                      {t("animeAvailable", { count: animeInfo.totalQuestions })}
+                    </span>
+                  ) : (
+                    <span className="text-destructive">{t("animeNotEnough")}</span>
+                  )
+                ) : null}
+                {anime && animeInfoError ? (
+                  <span className="text-destructive">{t("animeInfoError")}</span>
+                ) : null}
+                {!anime ? (
+                  <span className="text-muted-foreground">{t("animeOptional")}</span>
+                ) : null}
+              </div>
+            </fieldset>
+          ) : null}
+
           {/* Qiyinlik */}
           <fieldset>
             <legend className="text-sm font-semibold">{t("difficulty")}</legend>
@@ -126,16 +272,18 @@ export function GameSetup({
             <div className="mt-2.5 grid grid-cols-3 gap-2">
               {ALLOWED_ROUNDS.map((count) => {
                 const active = rounds === count;
+                const unavailable = Boolean(animeInfo) && !animeInfo!.allowedRounds.includes(count);
                 return (
                   <button
                     key={count}
                     type="button"
                     aria-pressed={active}
                     onClick={() => setRounds(count)}
-                    disabled={starting}
+                    disabled={starting || unavailable}
+                    title={unavailable ? t("animeNotEnough") : undefined}
                     className={cn(
-                      "rounded-2xl border px-3 py-3.5 text-sm font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60",
-                      active
+                      "rounded-2xl border px-3 py-3.5 text-sm font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45",
+                      active && !unavailable
                         ? "border-brand-violet bg-brand-violet/10 text-brand-violet shadow-lg shadow-brand-violet/10 dark:text-brand-cyan"
                         : "border-border bg-background/60 hover:border-brand-violet/40 hover:bg-muted",
                     )}
@@ -192,7 +340,7 @@ export function GameSetup({
             size="lg"
             className="w-full"
             onClick={() => void handleStart()}
-            disabled={starting}
+            disabled={starting || animeBlocked}
           >
             {starting ? (
               <>

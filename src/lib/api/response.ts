@@ -20,6 +20,7 @@ export type ApiErrorCode =
   | "dailyAlreadyPlayed"
   | "dailyNotReady"
   | "noQuestions"
+  | "notEnoughQuestions"
   | "noCharacters"
   | "noOpenings"
   | "demoDisabled"

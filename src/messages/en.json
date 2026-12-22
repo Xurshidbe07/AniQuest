@@ -215,7 +215,16 @@
       "guestNote": "You are playing as a guest: results are stored only in this browser. Sign in to earn XP and join the leaderboard.",
       "memberNote": "You are signed in: XP, level and results are saved to your profile.",
       "scoring": "Difficulty: x{multiplier} · Hints: −20% each (max −60%) · Speed bonus: up to +30%",
-      "timer": "Time per round: {seconds} seconds"
+      "timer": "Time per round: {seconds} seconds",
+      "animeLabel": "Questions about a specific anime",
+      "animeHint": "Type the name of an anime and pick it from the list — every question will be about it.",
+      "animePlaceholder": "Type an anime title...",
+      "animeOptional": "If you don't pick one, questions are mixed from all anime.",
+      "animeClear": "Clear anime selection",
+      "animeChecking": "Checking available questions...",
+      "animeAvailable": "{count} questions available",
+      "animeNotEnough": "Not enough questions for this anime (at least 5 needed).",
+      "animeInfoError": "Could not check the question count. You can still try."
     },
     "game": {
       "answerPlaceholder": "Type your answer...",
@@ -638,6 +647,7 @@
     "dailyAlreadyPlayed": "You have already played today's challenge.",
     "dailyNotReady": "Today's challenge is not ready yet. Please try again shortly.",
     "noQuestions": "No approved questions match these settings.",
+    "notEnoughQuestions": "There are not enough questions for this anime for the selected number of rounds. Pick fewer rounds or another anime.",
     "noCharacters": "No characters found for this difficulty.",
     "noOpenings": "No openings are available yet.",
     "demoDisabled": "Demo sign-in is disabled.",

@@ -27,6 +27,8 @@ export const createGameSchema = z.object({
     })
     .default(10),
   locale: localeSchema.optional(),
+  /** Faqat trivia uchun: barcha savollar shu animega tegishli bo‘ladi. */
+  animeId: idSchema.optional(),
 });
 
 export const answerRoundSchema = z.object({

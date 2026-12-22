@@ -58,14 +58,107 @@ describe("trivia generator", () => {
     expect(count("gen:year:")).toBe(15);
     expect(count("gen:studio:")).toBe(15);
     expect(count("gen:genre:")).toBe(15);
+    expect(count("gen:genre-plus:")).toBe(15);
     expect(count("gen:format:")).toBe(15);
     expect(count("gen:episodes:")).toBe(14); // 1 qismli film chiqarib tashlanadi
     expect(count("gen:decade:")).toBe(4); // 1998, 1999, 2000, 2002
     expect(count("gen:character-anime:")).toBe(6); // mavjud bo‘lmagan anime qahramoni tushmaydi
+    expect(count("gen:anime-character:")).toBe(6); // har bir animedan ko‘pi bilan 2 ta qahramon
+    expect(count("gen:anime-character-missing:")).toBe(0); // 3+ qahramonli anime yo‘q
+    expect(count("gen:same-studio:")).toBe(4); // Studio Pierrot ×2, A-1 Pictures ×2
+    expect(count("gen:same-year:")).toBe(5); // 2016 ×3, 2019 ×2
+    expect(count("gen:same-format:")).toBe(10); // faqat TV formati bir nechta animeda bor
+    expect(count("gen:more-episodes:")).toBe(10);
+    expect(count("gen:earlier:")).toBe(11);
+    expect(count("gen:opening-song:")).toBe(0); // 4 tadan kam qo‘shiq — savol yaratilmaydi
     expect(count("music:")).toBe(2);
     expect(count("plot:")).toBe(2);
-    expect(questions).toHaveLength(88);
+    expect(questions).toHaveLength(149);
     expect(new Set(questions.map((question) => question.dedupeKeyBase)).size).toBe(questions.length);
+  });
+
+  it("har bir anime qamrab olinadi va kamida 6 xil savolga ega", () => {
+    for (const anime of ANIME) {
+      const count = questions.filter((question) => question.animeId === anime.id).length;
+      // Kichik fixture’da hatto yakkaxon ONA ham kamida 6 savol oladi.
+      expect(count, anime.titleRomaji).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it("variantlarda bir xil franshiza takrorlanmaydi", () => {
+    const normalized = (value: string) =>
+      value
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim();
+    const sameFranchise = (a: string, b: string) =>
+      a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `);
+    const titleTemplates = [
+      "gen:same-studio:",
+      "gen:same-year:",
+      "gen:same-format:",
+      "gen:more-episodes:",
+      "gen:earlier:",
+      "gen:character-anime:",
+    ];
+    for (const question of questions) {
+      if (!titleTemplates.some((prefix) => question.dedupeKeyBase.startsWith(prefix))) continue;
+      const options = question.options.en.map(normalized);
+      for (let i = 0; i < options.length; i++) {
+        for (let j = i + 1; j < options.length; j++) {
+          expect(
+            sameFranchise(options[i]!, options[j]!),
+            `${question.dedupeKeyBase}: ${question.options.en[i]} / ${question.options.en[j]}`,
+          ).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("anime → opening qo‘shig‘i yetarli qo‘shiq bo‘lsa yaratiladi", () => {
+    const customSongs = [
+      { id: "s1", animeRomaji: "Tokyo Ghoul", song: "Unravel", artist: "TK", kind: "opening" as const },
+      { id: "s2", animeRomaji: "NARUTO", song: "Blue Bird", artist: "Ikimonogakari", kind: "opening" as const },
+      { id: "s3", animeRomaji: "ONE PIECE", song: "We Are!", artist: "Hiroshi Kitadani", kind: "opening" as const },
+      { id: "s4", animeRomaji: "Shingeki no Kyojin", song: "Guren no Yumiya", artist: "Linked Horizon", kind: "opening" as const },
+    ];
+    const result = generateTriviaQuestions({
+      anime: ANIME,
+      characters: CHARACTERS,
+      curatedSongs: customSongs,
+      curatedPlots: [],
+      limits: { openingSong: 10 },
+    });
+    const opening = result.filter((question) => question.dedupeKeyBase.startsWith("gen:opening-song:"));
+    expect(opening).toHaveLength(4);
+    const unravel = opening.find((question) => question.dedupeKeyBase === "gen:opening-song:s1")!;
+    expect(unravel.category).toBe("music");
+    expect(unravel.animeId).toBe("a01");
+    expect(unravel.options.en[unravel.correctIndex]).toBe("Unravel");
+    expect(unravel.text.en).toContain("Tokyo Ghoul");
+  });
+
+  it("3+ qahramonli anime uchun «qaysi qahramon bu animeda yo‘q?» savolini yaratadi", () => {
+    const characters: GenCharacter[] = [
+      ...CHARACTERS,
+      { id: "c8", nameFull: "Touka Kirishima", animeId: "a01", popularity: 90 },
+      { id: "c9", nameFull: "Rize Kamishiro", animeId: "a01", popularity: 89 },
+    ];
+    const result = generateTriviaQuestions({
+      anime: ANIME,
+      characters,
+      limits: { animeCharacterMissing: 10 },
+    });
+    const missing = result.filter((question) =>
+      question.dedupeKeyBase.startsWith("gen:anime-character-missing:"),
+    );
+    expect(missing).toHaveLength(1);
+    const question = missing[0]!;
+    expect(question.animeId).toBe("a01");
+    expect(question.category).toBe("characters");
+    const correct = question.options.en[question.correctIndex]!;
+    expect(["Ken Kaneki", "Touka Kirishima", "Rize Kamishiro"]).not.toContain(correct);
+    expect(question.options.en.filter((option) => option !== correct)).toHaveLength(3);
   });
 
   it("har bir savol 3 tilda matn, izoh va 4 ta noyob variantga ega", () => {

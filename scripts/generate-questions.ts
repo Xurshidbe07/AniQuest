@@ -50,7 +50,6 @@ async function main() {
     }),
     prisma.character.findMany({
       orderBy: [{ popularity: "desc" }, { id: "asc" }],
-      take: 250,
       select: { id: true, nameFull: true, animeId: true, popularity: true },
     }),
     prisma.question.findMany({
@@ -72,11 +71,37 @@ async function main() {
     curatedPlots: CURATED_PLOTS,
   });
 
+  const perAnime = new Map<string, number>();
+  for (const question of generated) {
+    if (!question.animeId) continue;
+    perAnime.set(question.animeId, (perAnime.get(question.animeId) ?? 0) + 1);
+  }
+  const perAnimeCounts = [...perAnime.values()].sort((a, b) => a - b);
+  const bucket = (min: number, max: number) =>
+    [...perAnime.values()].filter((count) => count >= min && count <= max).length;
+  console.log("Anime bo‘yicha savollar:");
+  console.log(
+    `  qamrab olingan anime: ${perAnime.size}/${anime.length}, min/median/max: ${perAnimeCounts[0] ?? 0}/${perAnimeCounts[Math.floor(perAnimeCounts.length / 2)] ?? 0}/${perAnimeCounts[perAnimeCounts.length - 1] ?? 0}`,
+  );
+  console.log(
+    `  1-4: ${bucket(1, 4)}, 5-9: ${bucket(5, 9)}, 10-14: ${bucket(10, 14)}, 15+: ${bucket(15, Number.MAX_SAFE_INTEGER)}`,
+  );
+
   const rows: SeedRow[] = TRIVIA_LOCALES.flatMap((locale) => expandForLocale(generated, locale));
   const existingKeys = new Set(existing.map((row) => row.dedupeKey).filter(Boolean));
 
-  console.log(`Anime: ${anime.length}, qahramon (top): ${characters.length}`);
+  console.log(`Anime: ${anime.length}, qahramon: ${characters.length}`);
   console.log(`Savol matnlari (3 tilda): ${generated.length}`);
+  const byTemplate = new Map<string, number>();
+  for (const question of generated) {
+    const parts = question.dedupeKeyBase.split(":");
+    const prefix = parts.length >= 2 ? `${parts[0]}:${parts[1]}` : question.dedupeKeyBase;
+    byTemplate.set(prefix, (byTemplate.get(prefix) ?? 0) + 1);
+  }
+  console.log("Shablonlar bo‘yicha:");
+  for (const [key, count] of [...byTemplate.entries()].sort((a, b) => b[1] - a[1])) {
+    console.log(`  ${key}: ${count}`);
+  }
   for (const locale of TRIVIA_LOCALES) {
     const locRows = rows.filter((row) => row.locale === locale);
     console.log(
@@ -120,7 +145,7 @@ async function main() {
   const toCreate = rows.filter((row) => FORCE || !existingKeys.has(row.dedupeKey));
   let created = 0;
   let updated = 0;
-  const CHUNK = 40;
+  const CHUNK = 60;
 
   for (let offset = 0; offset < toCreate.length; offset += CHUNK) {
     const chunk = toCreate.slice(offset, offset + CHUNK);

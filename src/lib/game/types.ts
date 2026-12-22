@@ -103,6 +103,10 @@ export type PublicSessionState = {
   correctCount: number;
   xpEarned: number;
   locale: "uz" | "ru" | "en";
+  /** Anime bo‘yicha tanlangan trivia sessiyasida anime ID (aks holda null). */
+  animeId?: string | null;
+  /** Sessiya davomida ko‘rsatish uchun anime nomi. */
+  animeTitle?: string | null;
 };
 
 export type RoundBreakdown = {

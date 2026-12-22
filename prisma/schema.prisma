@@ -182,6 +182,7 @@ model Anime {
   characters Character[]
   openings   Opening[]
   questions  Question[]
+  gameSessions GameSession[]
 
   @@index([popularity(sort: Desc)])
   @@index([year])
@@ -289,15 +290,18 @@ model GameSession {
   seed             String
   locale           AppLocale         @default(uz)
   dailyChallengeId String?           @map("daily_challenge_id")
+  animeId          String?           @map("anime_id")
 
   user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   dailyChallenge DailyChallenge? @relation(fields: [dailyChallengeId], references: [id], onDelete: SetNull)
+  anime          Anime?          @relation(fields: [animeId], references: [id], onDelete: SetNull)
   rounds         GameRound[]
 
   @@index([userId, finishedAt(sort: Desc)])
   @@index([mode, finishedAt])
   @@index([status])
   @@index([dailyChallengeId])
+  @@index([animeId])
   @@map("game_sessions")
 }
 

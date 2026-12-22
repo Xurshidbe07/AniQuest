@@ -48,6 +48,7 @@ import {
   isSuspiciouslyFast,
   scoreCorrectAnswer,
 } from "./scoring";
+import { templateKeyOf } from "./trivia-pool";
 import { normalizeAnswer, sortedTokens, verifyAnswer, verifyBonusSong } from "./verify";
 import { openingAudioUrl, characterImageUrl } from "./urls";
 import { recordDailyCompletion, onSessionFinished } from "./after-finish";
@@ -65,7 +66,10 @@ type Locale = "uz" | "ru" | "en";
 
 /* ────────────────────────── Session helpers ────────────────────────── */
 
-export function toPublicSession(session: GameSession): PublicSessionState {
+export function toPublicSession(
+  session: GameSession,
+  animeTitle: string | null = null,
+): PublicSessionState {
   return {
     id: session.id,
     mode: session.mode,
@@ -76,6 +80,8 @@ export function toPublicSession(session: GameSession): PublicSessionState {
     correctCount: session.correctCount,
     xpEarned: session.xpEarned,
     locale: session.locale,
+    animeId: session.animeId ?? null,
+    animeTitle,
   };
 }
 
@@ -165,7 +171,14 @@ export async function prepareRoundForSession(
   db: DbClient,
   session: Pick<
     GameSession,
-    "mode" | "seed" | "difficulty" | "totalRounds" | "locale" | "dailyChallengeId"
+    | "id"
+    | "mode"
+    | "seed"
+    | "difficulty"
+    | "totalRounds"
+    | "locale"
+    | "dailyChallengeId"
+    | "animeId"
   >,
   roundNo: number,
   servedAt: Date,
@@ -174,6 +187,30 @@ export async function prepareRoundForSession(
     const pick = await getDailyPickForSession(db, session, roundNo);
     return resolvePlannedPick(db, pick, session.seed, roundNo, servedAt);
   }
+
+  // Trivia: sessiyada ishlatilgan savollar va shablonlarni hisobga olamiz
+  // (savollar takrorlanmasin va bir xil turdagi savollar ketma-ket kelmasin).
+  let usedQuestionIds: string[] | undefined;
+  let usedTemplates: string[] | undefined;
+  if (session.mode === "trivia" && roundNo > 1) {
+    const previous = await db.gameRound.findMany({
+      where: { sessionId: session.id, kind: "trivia" },
+      select: { meta: true },
+    });
+    usedQuestionIds = [];
+    for (const row of previous) {
+      const meta = parseMeta(row);
+      if (meta.kind === "trivia") usedQuestionIds.push(meta.questionId);
+    }
+    if (usedQuestionIds.length > 0) {
+      const rows = await db.question.findMany({
+        where: { id: { in: usedQuestionIds } },
+        select: { id: true, dedupeKey: true },
+      });
+      usedTemplates = rows.map((row) => templateKeyOf({ id: row.id, dedupeKey: row.dedupeKey }));
+    }
+  }
+
   return prepareRegularRound(db, {
     mode: session.mode as PlayableMode,
     seed: session.seed,
@@ -182,6 +219,9 @@ export async function prepareRoundForSession(
     locale: session.locale,
     roundNo,
     servedAt,
+    animeId: session.animeId ?? null,
+    usedQuestionIds,
+    usedTemplates,
   });
 }
 
@@ -195,6 +235,8 @@ export async function createSessionWithFirstRound(input: {
   locale: Locale;
   seed: string;
   dailyChallengeId?: string | null;
+  animeId?: string | null;
+  animeTitle?: string | null;
   firstRound: RoundCreateData;
   now?: Date;
 }): Promise<StartGameResponse> {
@@ -208,6 +250,7 @@ export async function createSessionWithFirstRound(input: {
       locale: input.locale,
       seed: input.seed,
       dailyChallengeId: input.dailyChallengeId ?? null,
+      animeId: input.animeId ?? null,
       startedAt: now,
       rounds: {
         create: {
@@ -228,7 +271,7 @@ export async function createSessionWithFirstRound(input: {
   const round = session.rounds[0];
   if (!round) throw new GameError("generic", 500);
   return {
-    session: toPublicSession(session),
+    session: toPublicSession(session, input.animeTitle ?? null),
     round: buildPublicRound(round, session.difficulty),
   };
 }
@@ -239,6 +282,7 @@ export async function createGame(
     difficulty: number;
     rounds: number;
     locale: Locale;
+    animeId?: string | null;
   },
   user: EngineUser,
 ): Promise<StartGameResponse> {
@@ -247,6 +291,26 @@ export async function createGame(
   }
   if (input.difficulty < 1 || input.difficulty > 5) {
     throw new GameError("invalidInput", 400);
+  }
+
+  const animeId = input.animeId?.trim() || null;
+  if (animeId && input.mode !== "trivia") {
+    throw new GameError("invalidInput", 400);
+  }
+  let animeTitle: string | null = null;
+  if (animeId) {
+    const anime = await prisma.anime.findUnique({
+      where: { id: animeId },
+      select: { titleRomaji: true, titleEnglish: true },
+    });
+    if (!anime) throw new GameError("notFound", 404);
+    animeTitle = anime.titleEnglish || anime.titleRomaji;
+    const available = await prisma.question.count({
+      where: { status: "approved", locale: input.locale, animeId },
+    });
+    if (available < input.rounds) {
+      throw new GameError("notEnoughQuestions", 409);
+    }
   }
 
   const seed = randomBytes(8).toString("hex");
@@ -259,6 +323,7 @@ export async function createGame(
     locale: input.locale,
     roundNo: 1,
     servedAt: now,
+    animeId,
   });
 
   return createSessionWithFirstRound({
@@ -268,6 +333,8 @@ export async function createGame(
     totalRounds: input.rounds,
     locale: input.locale,
     seed,
+    animeId,
+    animeTitle,
     firstRound,
     now,
   });
@@ -705,10 +772,19 @@ export async function answerGameRound(input: {
         finalizedNow = true;
       }
 
+      let animeTitle: string | null = null;
+      if (activeSession.animeId) {
+        const anime = await tx.anime.findUnique({
+          where: { id: activeSession.animeId },
+          select: { titleRomaji: true, titleEnglish: true },
+        });
+        animeTitle = anime ? anime.titleEnglish || anime.titleRomaji : null;
+      }
+
       return {
         response: {
           result,
-          session: toPublicSession(currentSession),
+          session: toPublicSession(currentSession, animeTitle),
           nextRound,
           ...(summary ? { summary } : {}),
         },
