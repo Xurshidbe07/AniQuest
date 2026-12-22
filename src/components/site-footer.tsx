@@ -9,8 +9,8 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-20 border-t border-border/70 bg-surface/60">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-12 lg:px-8">
-        <div className="md:col-span-5">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 md:grid-cols-12 lg:px-8">
+        <div className="col-span-2 md:col-span-5">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-pink via-brand-violet to-brand-violet text-white">
               <Sparkles className="size-5" />
@@ -83,7 +83,7 @@ export async function SiteFooter() {
           </ul>
         </div>
 
-        <div className="md:col-span-3">
+        <div className="col-span-2 md:col-span-3">
           <h2 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
             {t("sources")}
           </h2>

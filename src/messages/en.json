@@ -51,7 +51,8 @@
     "comingSoon": "Coming soon",
     "optional": "optional",
     "sources": "Sources",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "closeDialog": "Close dialog"
   },
   "difficulty": {
     "1": "Easy",
@@ -113,7 +114,10 @@
       "streak": "Current streak",
       "bestStreak": "Best streak",
       "cta": "Start the challenge",
-      "viewResult": "View result"
+      "viewResult": "View result",
+      "attemptLabel": "Attempts",
+      "attemptValue": "1 per day",
+      "resetLabel": "Resets (Tashkent)"
     },
     "featuresTitle": "Why Anime Quiz?",
     "features": {
@@ -147,7 +151,8 @@
     },
     "ctaTitle": "Ready to test your knowledge?",
     "ctaSubtitle": "No registration required — start your first round right now.",
-    "sourceCredit": "Data comes from AniList and AnimeThemes. Anime titles and images belong to their respective owners."
+    "sourceCredit": "Data comes from AniList and AnimeThemes. Anime titles and images belong to their respective owners.",
+    "heroBlur": "Blur: level 1"
   },
   "play": {
     "character": {
@@ -170,7 +175,7 @@
       "pause": "Pause",
       "replay": "Replay",
       "stage": "{seconds}-second clip",
-      "openNext": "Next stage (+{seconds}s)",
+      "openNext": "Next stage ({seconds}s)",
       "bonusPlaceholder": "Bonus: song title (optional)",
       "answerPlaceholder": "Type the anime title...",
       "bonusLabel": "Bonus: song title",
@@ -442,15 +447,13 @@
     "discord": "Continue with Discord",
     "or": "or",
     "demoTitle": "Demo sign-in",
-    "demoDescription": "For local environments without OAuth keys. Enter an email and an account is created automatically. Use admin@animequiz.uz for the admin panel.",
+    "demoDescription": "Enter your name and email — an account is created automatically.",
     "nameLabel": "Your name",
     "namePlaceholder": "e.g. Alex",
     "emailLabel": "Email",
     "emailPlaceholder": "you@example.com",
     "demoSubmit": "Sign in with demo account",
     "loggingIn": "Signing in...",
-    "oauthNotConfigured": "This provider is not configured yet. Use demo sign-in or add OAuth keys to .env.",
-    "demoDisabled": "Demo sign-in is disabled. Please use Google or Discord.",
     "signInError": "Sign-in failed. Please try again.",
     "invalidEmail": "Enter a valid email address.",
     "nameTooShort": "Name must be at least 2 characters long.",
@@ -459,7 +462,11 @@
     "continueAsGuest": "Continue as guest",
     "loggedOut": "You have signed out.",
     "benefitProgress": "XP, level and game results are saved to your profile.",
-    "benefitStreak": "Keep your daily challenge streak alive and climb the leaderboard."
+    "benefitStreak": "Keep your daily challenge streak alive and climb the leaderboard.",
+    "loginSubtitleDemo": "Your XP, level, streak and leaderboard spot are saved.",
+    "promoTitle": "Don't lose your progress",
+    "promoText": "Characters, openings, trivia and the daily challenge — all in one account.",
+    "unavailable": "Sign-in is unavailable right now. You can still play as a guest."
   },
   "admin": {
     "title": "Admin panel",

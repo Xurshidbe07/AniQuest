@@ -27,6 +27,7 @@ import { GameSetup } from "@/components/game/game-setup";
 import { GameResults } from "@/components/game/game-results";
 import { addGuestResult } from "@/lib/client/guest-storage";
 import { parseApiError, readJsonSafe } from "@/lib/client/api";
+import { useAlignOnChange } from "@/lib/client/use-align-on-change";
 import { difficultyMultiplier } from "@/lib/game/scoring";
 import {
   ROUND_TIME_LIMIT_SEC,
@@ -79,6 +80,9 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
   const [error, setError] = React.useState<string | null>(null);
   const [summary, setSummary] = React.useState<GameSummary | null>(null);
 
+  const panelRef = useAlignOnChange<HTMLElement>(
+    phase === "playing" && round ? `${session?.id}:${round.roundNo}` : null,
+  );
   const inFlightRef = React.useRef(false);
   const savedGuestSessionsRef = React.useRef<Set<string>>(new Set());
   const advanceRef = React.useRef<() => void>(() => {});
@@ -143,6 +147,7 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
   }
 
   function resetToSetup() {
+    window.scrollTo({ top: 0 });
     setPhase("setup");
     setSummary(null);
     setSession(null);
@@ -348,7 +353,10 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
   const hintsExhausted = hintsUsed >= round.maxHints;
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-4 pb-14 sm:px-6 sm:py-6 lg:px-8">
+    <section
+      ref={panelRef}
+      className="mx-auto max-w-5xl scroll-mt-[65px] px-4 py-4 pb-14 sm:px-6 sm:py-6 lg:px-8"
+    >
       {/* Yuqori panel */}
       <div className="mb-3 flex items-center justify-between gap-2">
         <Button
@@ -388,7 +396,7 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-8">
         {/* Rasm */}
-        <div className="mx-auto w-full max-w-sm">
+        <div className="mx-auto w-full max-w-[17rem] sm:max-w-sm">
           <div className="ring-gradient card-glow relative overflow-hidden rounded-3xl bg-slate-950">
             <div className="relative aspect-[4/5] w-full overflow-hidden">
               <div
@@ -605,7 +613,7 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
                     type="submit"
                     variant="gradient"
                     size="lg"
-                    className="flex-1"
+                    className="sm:flex-1"
                     disabled={locked || !answer.trim()}
                   >
                     {submitting ? (
@@ -636,7 +644,7 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
                     <Lightbulb className="size-3.5" />
                     {tCharacter("hintsLeft", { used: hintsUsed, max: round.maxHints })}
                   </span>
-                  <span>{t("keyboardCharacter")}</span>
+                  <span className="pointer-coarse:hidden">{t("keyboardCharacter")}</span>
                 </div>
               </form>
             </>

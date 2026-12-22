@@ -30,13 +30,14 @@ import {
 import { Link, useRouter } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AutocompleteInput } from "@/components/game/autocomplete-input";
 import { AudioSnippetPlayer } from "@/components/game/audio-snippet-player";
 import { ReportButton } from "@/components/game/report-dialog";
 import { RoundTimer } from "@/components/game/round-timer";
 import { parseApiError, readJsonSafe } from "@/lib/client/api";
+import { useAlignOnChange } from "@/lib/client/use-align-on-change";
 import { buildDailyGrid, buildDailyPattern } from "@/lib/daily/share";
 import type { DailyShareInfo, DailyStatus } from "@/lib/daily/types";
 import { difficultyMultiplier } from "@/lib/game/scoring";
@@ -195,6 +196,9 @@ export function DailyPlay({
   const [error, setError] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState<"ok" | "fail" | null>(null);
 
+  const panelRef = useAlignOnChange<HTMLElement>(
+    phase === "playing" && round ? `${session?.id}:${round.roundNo}` : null,
+  );
   const inFlightRef = React.useRef(false);
   const advanceRef = React.useRef<() => void>(() => {});
   const keyHandlerRef = React.useRef<(event: KeyboardEvent) => void>(() => {});
@@ -233,7 +237,6 @@ export function DailyPlay({
       setStageNo(nextRound.stageNo);
     }
     setPhase("playing");
-    window.scrollTo({ top: 0 });
   }
 
   function finishToResult(summary: GameSummary) {
@@ -648,31 +651,31 @@ export function DailyPlay({
               </div>
             ) : null}
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-brand-pink/25 bg-brand-pink/10 p-4 text-center">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-brand-pink/25 bg-brand-pink/10 px-2 py-3 text-center sm:p-4">
                 <p className="text-xs font-medium text-muted-foreground">{t("score")}</p>
-                <p className="font-display mt-1 text-3xl font-extrabold text-brand-pink tabular-nums">
+                <p className="font-display text-2xl font-extrabold sm:text-3xl text-brand-pink tabular-nums">
                   {result.score}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {result.correctCount}/{result.totalRounds} {tCommon("correct").toLowerCase()}
                 </p>
               </div>
-              <div className="rounded-2xl border border-brand-violet/25 bg-brand-violet/10 p-4 text-center">
+              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-brand-violet/25 bg-brand-violet/10 px-2 py-3 text-center sm:p-4">
                 <p className="text-xs font-medium text-muted-foreground">{t("rank")}</p>
-                <p className="font-display mt-1 text-3xl font-extrabold text-brand-violet tabular-nums dark:text-brand-cyan">
+                <p className="font-display text-2xl font-extrabold sm:text-3xl text-brand-violet tabular-nums dark:text-brand-cyan">
                   {result.rank ? t("rankValue", { rank: result.rank }) : "—"}
                 </p>
-                <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                   <Users className="size-3" /> {result.totalPlayers}
                 </p>
               </div>
-              <div className="rounded-2xl border border-orange-500/25 bg-orange-500/10 p-4 text-center">
+              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-orange-500/25 bg-orange-500/10 px-2 py-3 text-center sm:p-4">
                 <p className="text-xs font-medium text-muted-foreground">{t("streak")}</p>
-                <p className="font-display mt-1 text-3xl font-extrabold text-orange-600 tabular-nums dark:text-brand-amber">
+                <p className="font-display text-2xl font-extrabold sm:text-3xl text-orange-600 tabular-nums dark:text-brand-amber">
                   {t("streakDays", { count: result.currentStreak })}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {t("bestStreak")}: {result.bestStreak}
                 </p>
               </div>
@@ -718,7 +721,7 @@ export function DailyPlay({
                 type="button"
                 variant="gradient"
                 size="lg"
-                className="flex-1"
+                className="sm:flex-1"
                 onClick={() => void copyShare()}
               >
                 {copied === "ok" ? (
@@ -745,12 +748,12 @@ export function DailyPlay({
             ) : null}
 
             <div className="flex flex-col gap-2.5 sm:flex-row">
-              <Button asChild variant="secondary" size="lg" className="flex-1">
+              <Button asChild variant="secondary" size="lg" className="sm:flex-1">
                 <Link href="/leaderboard?scope=daily">
                   <Trophy className="size-4" /> {t("viewLeaderboard")}
                 </Link>
               </Button>
-              <Button asChild variant="ghost" size="lg" className="flex-1">
+              <Button asChild variant="ghost" size="lg" className="sm:flex-1">
                 <Link href="/">
                   {tCommon("back")}
                   <ArrowRight className="size-4" />
@@ -785,9 +788,6 @@ export function DailyPlay({
               </Badge>
             </div>
             <CardTitle className="text-xl sm:text-2xl">{t("roundsInfo")}</CardTitle>
-            <CardDescription className="pretty mt-1 text-sm leading-relaxed">
-              {t("subtitle")}
-            </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-5 px-5 pb-7 sm:px-8 sm:pb-8">
@@ -845,12 +845,6 @@ export function DailyPlay({
                     </p>
                     <p className="text-[11px] text-muted-foreground">{t("players")}</p>
                   </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <Badge variant="secondary" className="gap-1.5">
-                    <Sparkles className="size-3.5 text-brand-pink" /> {t("roundsInfo")}
-                  </Badge>
                 </div>
 
                 <div className="space-y-2.5 rounded-2xl border border-border bg-surface/70 p-4 text-xs leading-relaxed text-muted-foreground">
@@ -937,7 +931,10 @@ export function DailyPlay({
   const nextStageSec = OPENING_STAGES[nextStageIndex] ?? 15;
 
   return (
-    <section className="mx-auto w-full max-w-2xl px-4 py-4 pb-14 sm:px-6 sm:py-6 lg:px-8">
+    <section
+      ref={panelRef}
+      className="mx-auto w-full max-w-2xl scroll-mt-[65px] px-4 py-4 pb-14 sm:px-6 sm:py-6 lg:px-8"
+    >
       {/* Yuqori panel */}
       <div className="mb-3 flex items-center justify-between gap-2">
         <Button
@@ -1129,7 +1126,7 @@ export function DailyPlay({
             })}
           </div>
           {!feedback ? (
-            <p className="text-center text-xs text-muted-foreground">{tGame("keyboardTrivia")}</p>
+            <p className="text-center text-xs text-muted-foreground pointer-coarse:hidden">{tGame("keyboardTrivia")}</p>
           ) : null}
         </div>
       ) : null}
@@ -1223,10 +1220,14 @@ export function DailyPlay({
 
               {roundResult.explanation ? (
                 <p className="pretty mt-2 text-xs leading-relaxed text-muted-foreground">
-                  <span className="font-medium">
-                    {roundResult.kind === "opening" ? tOpening("songLabel") : tGame("explanation")}:
-                  </span>{" "}
-                  {roundResult.explanation}
+                  {roundResult.kind === "opening" ? (
+                    tOpening("songCredit", { source: roundResult.explanation })
+                  ) : (
+                    <>
+                      <span className="font-medium">{tGame("explanation")}:</span>{" "}
+                      {roundResult.explanation}
+                    </>
+                  )}
                 </p>
               ) : null}
 
@@ -1327,7 +1328,7 @@ export function DailyPlay({
                     type="submit"
                     variant="gradient"
                     size="lg"
-                    className="flex-1"
+                    className="sm:flex-1"
                     disabled={locked || !answer.trim()}
                   >
                     {submitting ? (
@@ -1357,7 +1358,7 @@ export function DailyPlay({
                     <Lightbulb className="size-3.5" />
                     {tCharacter("hintsLeft", { used: hintsUsed, max: characterRound.maxHints })}
                   </span>
-                  <span>{tGame("keyboardCharacter")}</span>
+                  <span className="pointer-coarse:hidden">{tGame("keyboardCharacter")}</span>
                 </div>
               </form>
             </>
@@ -1406,7 +1407,7 @@ export function DailyPlay({
                   type="submit"
                   variant="gradient"
                   size="lg"
-                  className="flex-1"
+                  className="sm:flex-1"
                   disabled={locked || !answer.trim()}
                 >
                   {submitting ? (
