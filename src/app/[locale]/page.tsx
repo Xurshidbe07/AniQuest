@@ -235,20 +235,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </div>
               </div>
 
-              <div
-                className="animate-float-slow absolute top-1/2 -left-5 z-10 hidden items-center gap-2 rounded-2xl border border-brand-cyan/25 bg-card px-3 py-2.5 shadow-xl sm:flex lg:-left-10"
-                style={{ animationDelay: "-5s" }}
-              >
-                <span className="flex size-8 items-center justify-center rounded-xl bg-brand-cyan/15 text-brand-cyan">
-                  <Trophy className="size-4" />
-                </span>
-                <div>
-                  <p className="text-[10px] text-muted-foreground">{nav("leaderboard")}</p>
-                  <p className="font-display max-w-[9rem] truncate text-sm font-bold">
-                    {topPlayer ? topPlayer.name : "—"}
-                  </p>
+              {topPlayer ? (
+                <div
+                  className="animate-float-slow absolute top-1/2 -left-5 z-10 hidden items-center gap-2 rounded-2xl border border-brand-cyan/25 bg-card px-3 py-2.5 shadow-xl sm:flex lg:-left-10"
+                  style={{ animationDelay: "-5s" }}
+                >
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-brand-cyan/15 text-brand-cyan">
+                    <Trophy className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] text-muted-foreground">{nav("leaderboard")}</p>
+                    <p className="font-display max-w-[9rem] truncate text-sm font-bold">
+                      {topPlayer.name}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              ) : null}
             </div>
           </div>
         </div>
