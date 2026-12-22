@@ -1,0 +1,46 @@
+name: Daily DB backup
+
+# Har kuni 19:30 UTC (00:30 Asia/Tashkent) — kunlik challenge yaratilgandan keyin.
+on:
+  schedule:
+    - cron: "30 19 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: daily-db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Dump database (gzip)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "DATABASE_URL secret is not configured" >&2
+            exit 1
+          fi
+          STAMP="$(TZ=Asia/Tashkent date +%Y%m%d-%H%M%S)"
+          mkdir -p backups
+          pg_dump --no-owner --no-privileges --format=plain --dbname="$DATABASE_URL" | gzip -9 > "backups/anime_quiz-${STAMP}.sql.gz"
+          ls -lh backups
+          # Nusxa bo‘sh emasligini tekshirish
+          gzip -t "backups/anime_quiz-${STAMP}.sql.gz"
+          test "$(gzip -dc "backups/anime_quiz-${STAMP}.sql.gz" | wc -c)" -gt 10000
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anime-quiz-db-backup-${{ github.run_number }}
+          path: backups/*.sql.gz
+          retention-days: 30
+          if-no-files-found: error

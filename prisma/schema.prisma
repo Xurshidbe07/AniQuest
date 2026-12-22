@@ -1,0 +1,380 @@
+// Anime Quiz — ma’lumotlar bazasi sxemasi
+// Qo‘llanma: 5-bo‘lim (asosiy jadvallar) + Auth.js adapter jadvallari.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pg_trgm]
+}
+
+// ── Enums ──────────────────────────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum GameMode {
+  character
+  opening
+  trivia
+  daily
+}
+
+enum GameSessionStatus {
+  active
+  finished
+  abandoned
+}
+
+enum QuestionCategory {
+  general
+  characters
+  studios
+  music
+  plot
+  classics
+}
+
+enum QuestionStatus {
+  draft
+  approved
+  rejected
+}
+
+enum AppLocale {
+  uz
+  ru
+  en
+}
+
+enum OpeningStatus {
+  pending
+  ready
+  failed
+}
+
+enum ReportTargetType {
+  character
+  question
+  opening
+  round
+}
+
+enum ReportStatus {
+  open
+  resolved
+  dismissed
+}
+
+// ── Auth.js ────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime? @map("email_verified")
+  image         String?
+  locale        AppLocale @default(uz)
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  accounts     Account[]
+  sessions     Session[]
+  stats        UserStats?
+  gameSessions GameSession[]
+  dailyEntries DailyEntry[]
+  reports      Report[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Session {
+  sessionToken String   @id @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ── Profil statistikasi ────────────────────────────────────────────────────
+
+model UserStats {
+  userId          String    @id @map("user_id")
+  xp              Int       @default(0)
+  level           Int       @default(0)
+  totalGames      Int       @default(0) @map("total_games")
+  correctAnswers  Int       @default(0) @map("correct_answers")
+  bestStreak      Int       @default(0) @map("best_streak")
+  currentStreak   Int       @default(0) @map("current_streak")
+  lastPlayedDate  DateTime? @map("last_played_date") @db.Date
+  characterCorrect Int      @default(0) @map("character_correct")
+  triviaCorrect    Int      @default(0) @map("trivia_correct")
+  openingCorrect   Int      @default(0) @map("opening_correct")
+  dailyCompleted   Int      @default(0) @map("daily_completed")
+  highScore        Int      @default(0) @map("high_score")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_stats")
+}
+
+// ── Kontent ────────────────────────────────────────────────────────────────
+
+model Anime {
+  id           String   @id @default(cuid())
+  anilistId    Int      @unique @map("anilist_id")
+  titleRomaji  String   @map("title_romaji")
+  titleEnglish String?  @map("title_english")
+  titleNative  String?  @map("title_native")
+  synonyms     String[] @default([])
+  coverUrl     String?  @map("cover_url")
+  popularity   Int      @default(0)
+  year         Int?
+  genres       String[] @default([])
+  studio       String?
+  format       String?
+  episodes     Int?
+  description  String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  characters Character[]
+  openings   Opening[]
+  questions  Question[]
+
+  @@index([popularity(sort: Desc)])
+  @@index([year])
+  @@map("anime")
+}
+
+model Character {
+  id          String   @id @default(cuid())
+  anilistId   Int      @unique @map("anilist_id")
+  animeId     String   @map("anime_id")
+  nameFull    String   @map("name_full")
+  nameNative  String?  @map("name_native")
+  altNames    String[] @default([]) @map("alt_names")
+  imageUrl    String   @map("image_url")
+  popularity  Int      @default(0)
+  difficulty  Int      @default(3)
+  role        String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@index([difficulty])
+  @@index([animeId])
+  @@index([popularity(sort: Desc)])
+  @@map("characters")
+}
+
+model Opening {
+  id             String        @id @default(cuid())
+  animeId        String        @map("anime_id")
+  themeSlug      String        @map("theme_slug")
+  songTitle      String?       @map("song_title")
+  artist         String?
+  audioUrl       String?       @map("audio_url")
+  videoUrl       String?       @map("video_url")
+  startOffsetSec Float         @default(0) @map("start_offset_sec")
+  clipKey        String?       @map("clip_key")
+  source         String        @default("AnimeThemes")
+  sourceUrl      String?       @map("source_url")
+  status         OpeningStatus @default(pending)
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([animeId, themeSlug])
+  @@index([status])
+  @@map("openings")
+}
+
+// ── Savollar ───────────────────────────────────────────────────────────────
+
+model Question {
+  id          String           @id @default(cuid())
+  category    QuestionCategory
+  difficulty  Int              @default(3)
+  text        String
+  explanation String           @default("")
+  animeId     String?          @map("anime_id")
+  locale      AppLocale        @default(uz)
+  status      QuestionStatus   @default(draft)
+  createdBy   String?          @map("created_by")
+  source      String?
+  dedupeKey   String?          @unique @map("dedupe_key")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  anime   Anime?           @relation(fields: [animeId], references: [id], onDelete: SetNull)
+  options QuestionOption[]
+
+  @@index([status, locale, difficulty, category])
+  @@index([category])
+  @@index([animeId])
+  @@map("questions")
+}
+
+model QuestionOption {
+  id         String  @id @default(cuid())
+  questionId String  @map("question_id")
+  text       String
+  isCorrect  Boolean @default(false) @map("is_correct")
+  sortOrder  Int     @default(0) @map("sort_order")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@map("question_options")
+}
+
+// ── O‘yin sessiyalari ──────────────────────────────────────────────────────
+
+model GameSession {
+  id               String            @id @default(cuid())
+  userId           String?           @map("user_id")
+  mode             GameMode
+  difficulty       Int               @default(3)
+  totalRounds      Int               @map("total_rounds")
+  status           GameSessionStatus @default(active)
+  startedAt        DateTime          @default(now()) @map("started_at")
+  finishedAt       DateTime?         @map("finished_at")
+  score            Int               @default(0)
+  correctCount     Int               @default(0) @map("correct_count")
+  xpEarned         Int               @default(0) @map("xp_earned")
+  seed             String
+  locale           AppLocale         @default(uz)
+  dailyChallengeId String?           @map("daily_challenge_id")
+
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  dailyChallenge DailyChallenge? @relation(fields: [dailyChallengeId], references: [id], onDelete: SetNull)
+  rounds         GameRound[]
+
+  @@index([userId, finishedAt(sort: Desc)])
+  @@index([mode, finishedAt])
+  @@index([status])
+  @@index([dailyChallengeId])
+  @@map("game_sessions")
+}
+
+model GameRound {
+  id          String    @id @default(cuid())
+  sessionId   String    @map("session_id")
+  roundNo     Int       @map("round_no")
+  kind        GameMode
+  payload     Json
+  answerRef   String    @map("answer_ref")
+  meta        Json
+  userAnswer  Json?     @map("user_answer")
+  isCorrect   Boolean?  @map("is_correct")
+  hintsUsed   Int       @default(0) @map("hints_used")
+  timeMs      Int?      @map("time_ms")
+  score       Int       @default(0)
+  revealLevel Int       @default(0) @map("reveal_level")
+  servedAt    DateTime  @default(now()) @map("served_at")
+  answeredAt  DateTime? @map("answered_at")
+
+  session GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, roundNo])
+  @@index([sessionId])
+  @@map("game_rounds")
+}
+
+// ── Kunlik challenge ───────────────────────────────────────────────────────
+
+model DailyChallenge {
+  id        String   @id @default(cuid())
+  date      String   @unique
+  seed      String
+  config    Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  entries  DailyEntry[]
+  sessions GameSession[]
+
+  @@map("daily_challenges")
+}
+
+model DailyEntry {
+  id           String   @id @default(cuid())
+  challengeId  String   @map("challenge_id")
+  userId       String   @map("user_id")
+  sessionId    String?  @unique @map("session_id")
+  score        Int
+  correctCount Int      @default(0) @map("correct_count")
+  roundsResult Json?    @map("rounds_result")
+  finishedAt   DateTime @default(now()) @map("finished_at")
+
+  challenge DailyChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, userId])
+  @@index([userId, finishedAt])
+  @@index([challengeId, score(sort: Desc)])
+  @@map("daily_entries")
+}
+
+// ── Hisobotlar ─────────────────────────────────────────────────────────────
+
+model Report {
+  id         String           @id @default(cuid())
+  userId     String?          @map("user_id")
+  targetType ReportTargetType @map("target_type")
+  targetId   String           @map("target_id")
+  reason     String
+  details    String?
+  status     ReportStatus     @default(open)
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@map("reports")
+}
