@@ -5,7 +5,7 @@ import { CalendarDays } from "lucide-react";
 import { routing } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getDailyStatus } from "@/lib/daily/status";
-import { Badge } from "@/components/ui/badge";
+import { PageIntro } from "@/components/page-intro";
 import { DailyPlay } from "@/components/game/daily-play";
 
 export const dynamic = "force-dynamic";
@@ -39,18 +39,12 @@ export default async function DailyPage({
 
   return (
     <div>
-      <section className="mx-auto max-w-3xl px-4 pt-8 sm:px-6 lg:px-8">
-        <Badge variant="brand" className="gap-1.5 px-3 py-1">
-          <CalendarDays className="size-3.5" />
-          {nav("daily")}
-        </Badge>
-        <h1 className="font-display mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-          {t("title")}
-        </h1>
-        <p className="pretty mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {t("subtitle")}
-        </p>
-      </section>
+      <PageIntro
+        icon={CalendarDays}
+        badge={nav("daily")}
+        title={t("title")}
+        description={t("subtitle")}
+      />
 
       <DailyPlay initialStatus={status} loggedIn={Boolean(user)} />
     </div>
