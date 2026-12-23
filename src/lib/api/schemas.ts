@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ALLOWED_ROUNDS } from "@/lib/game/types";
 
 export const searchQuerySchema = z.object({
   q: z
@@ -14,16 +15,14 @@ export const idSchema = z.string().min(1).max(64);
 export const localeSchema = z.enum(["uz", "ru", "en"]);
 export type AppLocaleCode = z.infer<typeof localeSchema>;
 
-export const ALLOWED_ROUND_COUNTS = [5, 10, 15] as const;
-
 export const createGameSchema = z.object({
   mode: z.enum(["character", "trivia", "opening"]),
   difficulty: z.coerce.number().int().min(1).max(5).default(3),
   rounds: z.coerce
     .number()
     .int()
-    .refine((value) => (ALLOWED_ROUND_COUNTS as readonly number[]).includes(value), {
-      message: "Raundlar soni 5, 10 yoki 15 bo‘lishi kerak",
+    .refine((value) => (ALLOWED_ROUNDS as readonly number[]).includes(value), {
+      message: "Raundlar soni 10, 15 yoki 20 bo‘lishi kerak",
     })
     .default(10),
   locale: localeSchema.optional(),

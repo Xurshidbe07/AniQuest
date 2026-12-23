@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Music } from "lucide-react";
 import { routing } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { prisma } from "@/lib/db/prisma";
 import { PageIntro } from "@/components/page-intro";
 import { OpeningPlay } from "@/components/game/opening-play";
 
@@ -27,10 +28,11 @@ export default async function OpeningPlayPage({
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   setRequestLocale(locale);
 
-  const [user, t, nav] = await Promise.all([
+  const [user, t, nav, readyOpenings] = await Promise.all([
     getCurrentUser(),
     getTranslations("play.opening"),
     getTranslations("nav"),
+    prisma.opening.count({ where: { status: "ready" } }),
   ]);
 
   return (
@@ -42,7 +44,7 @@ export default async function OpeningPlayPage({
         description={t("description")}
       />
 
-      <OpeningPlay loggedIn={Boolean(user)} />
+      <OpeningPlay loggedIn={Boolean(user)} maxRounds={readyOpenings} />
     </div>
   );
 }

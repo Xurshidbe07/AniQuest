@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
 import { apiError, validationError } from "@/lib/api/response";
-import { ALLOWED_ROUND_COUNTS, idSchema, localeSchema } from "@/lib/api/schemas";
+import { idSchema, localeSchema } from "@/lib/api/schemas";
 import { prisma } from "@/lib/db/prisma";
+import { animeQuestionWhere } from "@/lib/game/selection";
+import { ALLOWED_ROUNDS } from "@/lib/game/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Anime bo‘yicha trivia tayyorligi: tanlangan tilda shu animega tegishli
- * tasdiqlangan savollar soni va qaysi raund sonlari (5/10/15) mumkinligi.
+ * Anime bo‘yicha trivia tayyorligi: tanlangan tilda shu anime (va uning
+ * franshizasi) bo‘yicha tasdiqlangan savollar soni, ulardan syujet savollari
+ * nechtaligi va qaysi raund sonlari (10/15/20) mumkinligi.
  */
 export async function GET(
   request: Request,
@@ -29,9 +32,15 @@ export async function GET(
     });
     if (!anime) return apiError("notFound", 404);
 
-    const totalQuestions = await prisma.question.count({
-      where: { status: "approved", locale, animeId: anime.id },
-    });
+    const where = {
+      status: "approved" as const,
+      locale,
+      ...(await animeQuestionWhere(prisma, anime.id)),
+    };
+    const [totalQuestions, loreQuestions] = await Promise.all([
+      prisma.question.count({ where }),
+      prisma.question.count({ where: { ...where, category: "plot" } }),
+    ]);
 
     return NextResponse.json(
       {
@@ -43,7 +52,8 @@ export async function GET(
           coverUrl: anime.coverUrl,
         },
         totalQuestions,
-        allowedRounds: ALLOWED_ROUND_COUNTS.filter((count) => totalQuestions >= count),
+        loreQuestions,
+        allowedRounds: ALLOWED_ROUNDS.filter((count) => totalQuestions >= count),
       },
       {
         headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" },

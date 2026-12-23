@@ -223,7 +223,12 @@
       "animeClear": "Anime tanlovini bekor qilish",
       "animeChecking": "Savollar tekshirilmoqda...",
       "animeAvailable": "{count} ta savol mavjud",
-      "animeNotEnough": "Bu anime bo‘yicha yetarli savol yo‘q (kamida 5 ta kerak).",
+      "animeNotEnough": "Bu anime bo‘yicha yetarli savol yo‘q (kamida 10 ta kerak).",
+      "animeAvailableLore": "{count} ta savol mavjud, shundan {lore} tasi syujet bo‘yicha",
+      "franchiseQuizzes": "Syujet bo‘yicha tayyor testlar:",
+      "franchiseMore": "Yana {count} ta",
+      "franchiseLess": "Kamroq ko‘rsatish",
+      "openingsNotEnough": "Bu raundlar soniga hozircha yetarli opening yo‘q.",
       "animeInfoError": "Savollar sonini aniqlab bo‘lmadi. Baribir urinib ko‘rishingiz mumkin."
     },
     "game": {

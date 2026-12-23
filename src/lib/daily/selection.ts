@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { seededShuffle } from "@/lib/game/seed";
+import { isHandWritten } from "@/lib/game/trivia-pool";
 
 /**
  * Kunlik challenge tanlovlari (sof funksiyalar).
@@ -12,7 +13,7 @@ export type DailyPick = { kind: "character" | "trivia" | "opening"; refId: strin
 export type DailyPools = {
   characters: Array<{ id: string; animeId: string }>;
   openings: Array<{ id: string }>;
-  trivia: Record<"uz" | "ru" | "en", Array<{ id: string }>>;
+  trivia: Record<"uz" | "ru" | "en", Array<{ id: string; dedupeKey?: string | null }>>;
 };
 
 export type DailyConfig = {
@@ -78,7 +79,10 @@ export function buildDailyConfig(seed: string, pools: DailyPools): DailyConfig |
     en: [],
   };
   for (const locale of DAILY_LOCALES) {
-    const picked = pickTwo(pools.trivia[locale] ?? [], `${seed}:trivia:${locale}`);
+    // Syujet va musiqa savollari ustun; metama’lumot savollari faqat ular yetmaganda.
+    const all = pools.trivia[locale] ?? [];
+    const handWritten = all.filter((row) => isHandWritten({ dedupeKey: row.dedupeKey ?? null }));
+    const picked = pickTwo(handWritten.length >= 2 ? handWritten : all, `${seed}:trivia:${locale}`);
     if (!picked) return null;
     triviaByLocale[locale] = picked;
   }

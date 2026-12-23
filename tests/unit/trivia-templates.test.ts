@@ -62,8 +62,8 @@ describe("trivia generator", () => {
     expect(count("gen:format:")).toBe(15);
     expect(count("gen:episodes:")).toBe(14); // 1 qismli film chiqarib tashlanadi
     expect(count("gen:decade:")).toBe(4); // 1998, 1999, 2000, 2002
-    expect(count("gen:character-anime:")).toBe(6); // mavjud bo‘lmagan anime qahramoni tushmaydi
-    expect(count("gen:anime-character:")).toBe(6); // har bir animedan ko‘pi bilan 2 ta qahramon
+    expect(count("gen:character-anime:")).toBe(5); // mavjud bo‘lmagan anime va “Naruto Uzumaki” tushmaydi
+    expect(count("gen:anime-character:")).toBe(5); // har bir animedan ko‘pi bilan 2 ta, nomdoshsiz
     expect(count("gen:anime-character-missing:")).toBe(0); // 3+ qahramonli anime yo‘q
     expect(count("gen:same-studio:")).toBe(4); // Studio Pierrot ×2, A-1 Pictures ×2
     expect(count("gen:same-year:")).toBe(5); // 2016 ×3, 2019 ×2
@@ -71,9 +71,11 @@ describe("trivia generator", () => {
     expect(count("gen:more-episodes:")).toBe(10);
     expect(count("gen:earlier:")).toBe(11);
     expect(count("gen:opening-song:")).toBe(0); // 4 tadan kam qo‘shiq — savol yaratilmaydi
+    expect(count("gen:later:")).toBe(5); // faqat 10 tadan kam savoli bor animelar
+    expect(count("gen:fewer-episodes:")).toBe(3); // “keyinroq” savoli tuzib bo‘lmaydiganlar
     expect(count("music:")).toBe(2);
     expect(count("plot:")).toBe(2);
-    expect(questions).toHaveLength(149);
+    expect(questions).toHaveLength(155);
     expect(new Set(questions.map((question) => question.dedupeKeyBase)).size).toBe(questions.length);
   });
 
@@ -82,6 +84,23 @@ describe("trivia generator", () => {
       const count = questions.filter((question) => question.animeId === anime.id).length;
       // Kichik fixture’da hatto yakkaxon ONA ham kamida 6 savol oladi.
       expect(count, anime.titleRomaji).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it("“keyinroq chiqqan” savoli faqat savoli kam animelarga qo‘shiladi", () => {
+    for (const anime of ANIME) {
+      const own = questions.filter((question) => question.animeId === anime.id);
+      const later = own.filter((question) => question.dedupeKeyBase.startsWith("gen:later:"));
+      // Qo‘shimcha savolsiz 10 taga yetgan animega u yaratilmaydi.
+      if (own.length - later.length >= 10) expect(later, anime.titleRomaji).toHaveLength(0);
+      for (const question of later) {
+        const year = (title: string) => ANIME.find((item) => displayTitle(item) === title)!.year!;
+        const options = question.options.en;
+        options.forEach((title, index) => {
+          if (index === question.correctIndex) expect(year(title)).toBeGreaterThan(anime.year!);
+          else expect(year(title)).toBeLessThan(anime.year!);
+        });
+      }
     }
   });
 
@@ -99,6 +118,8 @@ describe("trivia generator", () => {
       "gen:same-format:",
       "gen:more-episodes:",
       "gen:earlier:",
+      "gen:later:",
+      "gen:fewer-episodes:",
       "gen:character-anime:",
     ];
     for (const question of questions) {
@@ -113,6 +134,45 @@ describe("trivia generator", () => {
         }
       }
     }
+  });
+
+  it("eng yangi animega “keyinroq” o‘rniga “kamroq qismli” savol beriladi", () => {
+    const newest = ANIME.find((item) => item.id === "a13")!; // 2022 — fixture’dagi eng yangisi
+    const own = questions.filter((question) => question.animeId === newest.id);
+    expect(own.some((question) => question.dedupeKeyBase === `gen:later:${newest.id}`)).toBe(false);
+    const fallback = own.find((question) => question.dedupeKeyBase === `gen:fewer-episodes:${newest.id}`)!;
+    const episodes = (title: string) => ANIME.find((item) => displayTitle(item) === title)!.episodes!;
+    fallback.options.en.forEach((title, index) => {
+      if (index === fallback.correctIndex) expect(episodes(title)).toBeLessThan(newest.episodes!);
+      else expect(episodes(title)).toBeGreaterThan(newest.episodes!);
+    });
+  });
+
+  it("javobi o‘zidan ko‘rinib turadigan savol yaratilmaydi", () => {
+    const base = { genres: ["Action"], format: "TV", episodes: 12 };
+    const anime: GenAnime[] = [
+      { ...base, id: "s3", titleRomaji: "Shingeki no Kyojin Season 3", titleEnglish: "Attack on Titan Season 3", year: 2018, studio: "WIT STUDIO", popularity: 100 },
+      { ...base, id: "lg", titleRomaji: "Shingeki no Kyojin: LOST GIRLS", titleEnglish: "Attack on Titan: Lost Girls", year: 2017, studio: "WIT STUDIO", popularity: 90 },
+      { ...base, id: "vs", titleRomaji: "Vinland Saga", titleEnglish: "Vinland Saga", year: 2019, studio: "WIT STUDIO", popularity: 80 },
+      { ...base, id: "yo", titleRomaji: "Akatsuki no Yona", titleEnglish: "Yona of the Dawn", year: 2014, studio: "Studio Pierrot", popularity: 70 },
+      { ...base, id: "dn", titleRomaji: "DEATH NOTE", titleEnglish: "Death Note", year: 2006, studio: "Madhouse", popularity: 60 },
+      { ...base, id: "sg", titleRomaji: "Steins;Gate", titleEnglish: null, year: 2011, studio: "White Fox", popularity: 50 },
+    ];
+    const characters: GenCharacter[] = [
+      { id: "c1", nameFull: "Yona", animeId: "yo", popularity: 10 },
+      { id: "c2", nameFull: "Eren Yeager", animeId: "lg", popularity: 9 },
+      { id: "c3", nameFull: "Light Yagami", animeId: "dn", popularity: 8 },
+      { id: "c4", nameFull: "Rintarou Okabe", animeId: "sg", popularity: 7 },
+      { id: "c5", nameFull: "Thorfinn", animeId: "vs", popularity: 6 },
+      { id: "c6", nameFull: "Annie Leonhart", animeId: "s3", popularity: 5 },
+    ];
+    const result = generateTriviaQuestions({ anime, characters });
+    const sameStudio = result.find((question) => question.dedupeKeyBase === "gen:same-studio:s3")!;
+    expect(sameStudio.options.en[sameStudio.correctIndex]).toBe("Vinland Saga");
+    expect(result.some((question) => question.dedupeKeyBase.includes(":c1"))).toBe(false);
+    // Shu franshizaning boshqa faslidagi qahramon noto‘g‘ri variant bo‘la olmaydi.
+    const whoIsIn = result.find((question) => question.dedupeKeyBase === "gen:anime-character:c6")!;
+    expect(whoIsIn.options.en).not.toContain("Eren Yeager");
   });
 
   it("anime → opening qo‘shig‘i yetarli qo‘shiq bo‘lsa yaratiladi", () => {

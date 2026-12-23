@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GameError } from "@/lib/game/errors";
 import {
+  isHandWritten,
   orderTriviaCandidates,
   templateKeyOf,
   type TriviaCandidate,
@@ -41,6 +42,10 @@ describe("templateKeyOf", () => {
   it("gen shablonlaridan tur nomini ajratadi", () => {
     expect(templateKeyOf({ id: "1", dedupeKey: "gen:same-year:abc:uz" })).toBe("gen:same-year");
     expect(templateKeyOf({ id: "1", dedupeKey: "gen:genre-plus:abc:uz" })).toBe("gen:genre-plus");
+  });
+
+  it("syujet savollarida franshiza kalitini oladi", () => {
+    expect(templateKeyOf({ id: "1", dedupeKey: "lore:naruto:0a1b2c3d4e:uz" })).toBe("lore:naruto");
   });
 
   it("qo‘lda kiritilgan va curated savollarni alohida belgilaydi", () => {
@@ -135,6 +140,71 @@ describe("orderTriviaCandidates", () => {
     });
     expect(templateKeyOf(ordered[0]!)).not.toBe("gen:year");
     expect(ordered[0]!.id).not.toBe("a1");
+  });
+
+  const lore = (franchise: string, index: number, difficulty = 3): TriviaCandidate => ({
+    id: `${franchise}-${index}`,
+    difficulty,
+    dedupeKey: `lore:${franchise}:${index}:uz`,
+  });
+
+  function playSession(pool: TriviaCandidate[], totalRounds: number, difficulty = 3) {
+    const usedIds: string[] = [];
+    const usedTemplates: string[] = [];
+    const chosen: TriviaCandidate[] = [];
+    for (let roundNo = 1; roundNo <= totalRounds; roundNo++) {
+      const [first] = orderTriviaCandidates(pool, {
+        ...base,
+        difficulty,
+        totalRounds,
+        roundNo,
+        usedQuestionIds: usedIds,
+        usedTemplates,
+      });
+      chosen.push(first!);
+      usedIds.push(first!.id);
+      usedTemplates.push(templateKeyOf(first!));
+    }
+    return chosen;
+  }
+
+  it("syujet savollari metama’lumot savollaridan oldin beriladi", () => {
+    const pool = [
+      ...buildPool(),
+      ...["naruto", "bleach", "frieren"].flatMap((franchise) =>
+        Array.from({ length: 4 }, (_, index) => lore(franchise, index, 1)),
+      ),
+    ];
+    const chosen = playSession(pool, 15);
+    expect(chosen.slice(0, 12).every((candidate) => candidate.dedupeKey!.startsWith("lore:"))).toBe(true);
+    expect(chosen.slice(12).every((candidate) => candidate.dedupeKey!.startsWith("gen:"))).toBe(true);
+    expect(new Set(chosen.map((candidate) => candidate.id)).size).toBe(15);
+  });
+
+  it("metama’lumot qoralamalari qo‘lda yozilgan hisoblanmaydi", () => {
+    expect(isHandWritten({ dedupeKey: "ai:year:a1:uz" })).toBe(false);
+    expect(isHandWritten({ dedupeKey: "ai:llm:uz:abc" })).toBe(false);
+    expect(isHandWritten({ dedupeKey: "music:unravel:uz" })).toBe(true);
+    expect(isHandWritten({ dedupeKey: null })).toBe(true);
+  });
+
+  it("aralash o‘yinda franshizalar navbat bilan keladi", () => {
+    const pool = ["naruto", "bleach", "frieren", "haikyu", "jojo"].flatMap((franchise) =>
+      Array.from({ length: 6 }, (_, index) => lore(franchise, index)),
+    );
+    const chosen = playSession(pool, 10);
+    expect(new Set(chosen.slice(0, 5).map(templateKeyOf)).size).toBe(5);
+    expect(new Set(chosen.map((candidate) => candidate.id)).size).toBe(10);
+  });
+
+  it("syujet savollarida tanlangan qiyinlikka yaqinlari birinchi", () => {
+    const pool = [1, 2, 3, 4, 5].flatMap((difficulty) =>
+      Array.from({ length: 4 }, (_, index) => lore(`f${difficulty}`, index, difficulty)),
+    );
+    const chosen = playSession(pool, 10, 5);
+    expect(chosen.slice(0, 4).every((candidate) => candidate.difficulty === 5)).toBe(true);
+    expect(chosen.slice(4, 8).every((candidate) => candidate.difficulty === 4)).toBe(true);
+    expect(chosen.slice(8).every((candidate) => candidate.difficulty === 3)).toBe(true);
   });
 
   it("anime bo‘yicha savollar yetarli bo‘lmasa notEnoughQuestions xatosini tashlaydi", () => {

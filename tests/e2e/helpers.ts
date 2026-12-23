@@ -1,6 +1,8 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
-export const ADMIN_EMAIL = "admin@animequiz.uz";
+/** `.env` dagi birinchi admin email (playwright.config `dotenv` orqali yuklaydi). */
+export const ADMIN_EMAIL =
+  process.env.ADMIN_EMAILS?.split(",")[0]?.trim() || "admin@aniquestuz.com";
 
 /** Noyob email: har bir test ishtirokchisi alohida foydalanuvchi bo‘lishi uchun. */
 export function uniqueEmail(prefix: string): string {

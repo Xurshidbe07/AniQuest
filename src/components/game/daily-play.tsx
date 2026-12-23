@@ -1176,7 +1176,7 @@ export function DailyPlay({
                 ) : null}
               </div>
 
-              {roundResult.kind !== "trivia" ? (
+              {roundResult.kind !== "trivia" || !roundResult.explanation ? (
                 <p className="mt-1.5 text-sm font-semibold">
                   {tGame("correctAnswer", { answer: roundResult.correctAnswer ?? "—" })}
                 </p>

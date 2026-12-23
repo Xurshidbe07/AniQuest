@@ -6,6 +6,7 @@ import {
   dailySeedForDate,
   DAILY_LOCALES,
   type DailyConfig,
+  type DailyPools,
 } from "./selection";
 import { isValidDateString } from "@/lib/time";
 
@@ -37,6 +38,7 @@ export async function ensureDailyChallenge(
           where: { status: "approved", locale },
           select: {
             id: true,
+            dedupeKey: true,
             options: { select: { isCorrect: true, text: true } },
           },
           orderBy: { id: "asc" },
@@ -46,12 +48,12 @@ export async function ensureDailyChallenge(
           const uniqueTexts = new Set(question.options.map((option) => option.text.trim().toLowerCase()));
           return question.options.length === 4 && correct === 1 && uniqueTexts.size === 4;
         });
-        return [locale, valid.map((question) => ({ id: question.id }))] as const;
+        return [locale, valid.map(({ id, dedupeKey }) => ({ id, dedupeKey }))] as const;
       }),
     ),
   ]);
 
-  const triviaPools = Object.fromEntries(trivia) as Record<"uz" | "ru" | "en", Array<{ id: string }>>;
+  const triviaPools = Object.fromEntries(trivia) as DailyPools["trivia"];
   const fallbackCharacters =
     characters.length >= 2
       ? characters

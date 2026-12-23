@@ -26,6 +26,7 @@ import { addGuestResult } from "@/lib/client/guest-storage";
 import { parseApiError, readJsonSafe } from "@/lib/client/api";
 import { useAlignOnChange } from "@/lib/client/use-align-on-change";
 import { difficultyMultiplier } from "@/lib/game/scoring";
+import type { FranchiseQuiz } from "@/lib/trivia/franchise-quizzes";
 import {
   ROUND_TIME_LIMIT_SEC,
   type AnswerResponse,
@@ -51,7 +52,13 @@ function asTriviaRound(round: PublicRound | null | undefined): PublicTriviaRound
   return round && round.kind === "trivia" ? round : null;
 }
 
-export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
+export function TriviaPlay({
+  loggedIn,
+  franchiseQuizzes = [],
+}: {
+  loggedIn: boolean;
+  franchiseQuizzes?: FranchiseQuiz[];
+}) {
   const t = useTranslations("play.game");
   const tTrivia = useTranslations("play.trivia");
   const tCommon = useTranslations("common");
@@ -295,6 +302,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
         loggedIn={loggedIn}
         timeLimitSec={ROUND_TIME_LIMIT_SEC.trivia}
         animePicker
+        franchiseQuizzes={franchiseQuizzes}
         onStarted={handleStarted}
       />
     );

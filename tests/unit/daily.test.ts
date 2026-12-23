@@ -170,6 +170,19 @@ describe("Kunlik challenge tanlovlari determinizmi", () => {
     expect(config.picksByLocale.uz.slice(0, 3)).toEqual(config.picksByLocale.en.slice(0, 3));
   });
 
+  it("trivia: syujet va musiqa savollari metama’lumot savollaridan ustun", () => {
+    const rows = (locale: string) => [
+      ...Array.from({ length: 20 }, (_, index) => ({ id: `${locale}-gen-${index}`, dedupeKey: `gen:year:${index}:${locale}` })),
+      { id: `${locale}-lore`, dedupeKey: `lore:naruto:abc:${locale}` },
+      { id: `${locale}-music`, dedupeKey: `music:unravel:${locale}` },
+    ];
+    const config = buildDailyConfig(dailySeedForDate("2026-12-19"), {
+      ...pools,
+      trivia: { uz: rows("uz"), ru: rows("ru"), en: rows("en") },
+    });
+    expect(config?.picksByLocale.uz.slice(3).map((pick) => pick.refId).sort()).toEqual(["uz-lore", "uz-music"]);
+  });
+
   it("turli kunlar odatda turli tanlov beradi", () => {
     const a = buildDailyConfig(dailySeedForDate("2026-12-19"), pools);
     const b = buildDailyConfig(dailySeedForDate("2026-12-20"), pools);

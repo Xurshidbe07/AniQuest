@@ -8,7 +8,10 @@
  * tartibi barcha tillarda bir xil bo‘ladi.
  */
 import { seededShuffle } from "../game/seed";
+import { ANSWER_IS_ANIME_PREFIXES } from "../game/trivia-pool";
+import { ALLOWED_ROUNDS } from "../game/types";
 import type { CuratedPlot, CuratedSong } from "./curated";
+import { findFranchise } from "./franchises";
 
 export const TRIVIA_LOCALES = ["uz", "ru", "en"] as const;
 export type TriviaLocaleCode = (typeof TRIVIA_LOCALES)[number];
@@ -134,7 +137,7 @@ type QuestionDraft = {
   explanation: Box<string>;
 };
 
-function finalizeQuestion(draft: QuestionDraft): LocalizedQuestion {
+export function finalizeQuestion(draft: QuestionDraft): LocalizedQuestion {
   if (draft.optionValues.length !== 4) {
     throw new Error(`Savolda 4 variant bo‘lishi kerak: ${draft.dedupeKeyBase}`);
   }
@@ -173,6 +176,59 @@ function sameFranchise(a: string, b: string): boolean {
   const y = normalizedTitleKey(b);
   if (!x || !y) return false;
   return x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `);
+}
+
+function titleWords(title: string | null): string[] {
+  return normalizedTitleKey(title ?? "").split(" ").filter(Boolean);
+}
+
+/**
+ * Har bir anime bilan bog‘liq animelar (o‘zi ham) — bir marta hisoblanadi.
+ * Ular javob variantida chiqsa, savol ikki to‘g‘ri javobli bo‘lib qoladi yoki
+ * javobini o‘zi aytib qo‘yadi.
+ */
+function relatedIndex(all: readonly GenAnime[]): (item: GenAnime) => ReadonlySet<string> {
+  const entries = all.map((item) => ({
+    item,
+    titles: [titleWords(item.titleRomaji), titleWords(item.titleEnglish)],
+  }));
+  const cache = new Map<string, Set<string>>();
+  return (item) => {
+    let ids = cache.get(item.id);
+    if (!ids) {
+      const own = [titleWords(item.titleRomaji), titleWords(item.titleEnglish)];
+      ids = new Set(
+        entries
+          .filter((other) => relatedAnime(item, own, other.item, other.titles))
+          .map((other) => other.item.id),
+      );
+      cache.set(item.id, ids);
+    }
+    return ids;
+  };
+}
+
+/**
+ * Bir franshizaga oidmi: ro‘yxatdagi franshiza yoki sarlavha boshidagi umumiy
+ * so‘zlar (“Attack on Titan Season 3” va “Attack on Titan: Lost Girls”).
+ */
+function relatedAnime(a: GenAnime, aTitles: string[][], b: GenAnime, bTitles: string[][]): boolean {
+  if (a.id === b.id) return true;
+  const franchise = findFranchise(a.titleRomaji);
+  if (franchise && franchise === findFranchise(b.titleRomaji)) return true;
+  return aTitles.some((x) =>
+    bTitles.some((y) => {
+      let shared = 0;
+      while (shared < x.length && x[shared] === y[shared]) shared++;
+      return shared >= 2 || (shared === 1 && x[0]!.length >= 5);
+    }),
+  );
+}
+
+/** Qahramon ismidagi so‘z anime nomida ham bor (“Naruto Uzumaki” — «NARUTO»). */
+function nameGivesAway(character: GenCharacter, anime: GenAnime): boolean {
+  const title = new Set([...titleWords(anime.titleRomaji), ...titleWords(anime.titleEnglish)]);
+  return titleWords(character.nameFull).some((word) => word.length >= 3 && title.has(word));
 }
 
 function uniqueAnimeByTitle(anime: GenAnime[], excludeTitles: string[]): GenAnime[] {
@@ -257,6 +313,7 @@ export type TemplateKind =
   | "sameFormat"
   | "moreEpisodes"
   | "earlierPremiere"
+  | "laterPremiere"
   | "characterAnime"
   | "animeCharacter"
   | "animeCharacterMissing"
@@ -283,6 +340,7 @@ const DEFAULT_LIMITS: Record<TemplateKind, number> = {
   sameFormat: UNLIMITED,
   moreEpisodes: UNLIMITED,
   earlierPremiere: UNLIMITED,
+  laterPremiere: UNLIMITED,
   characterAnime: UNLIMITED,
   animeCharacter: UNLIMITED,
   animeCharacterMissing: UNLIMITED,
@@ -328,6 +386,7 @@ export function generateTriviaQuestions(input: {
     anime.map((a) => a.format).filter((f): f is string => Boolean(f && FORMAT_LABELS[f])),
   );
   const titleUniverse = anime.slice(0, 400);
+  const relatedIds = relatedIndex(anime);
 
   const animeByStudio = new Map<string, GenAnime[]>();
   const animeByYear = new Map<number, GenAnime[]>();
@@ -615,7 +674,10 @@ export function generateTriviaQuestions(input: {
   /* ── 7. Qahramon → anime ──────────────────────────────────────────────── */
   {
     const pool = characters
-      .filter((character) => byId.has(character.animeId))
+      .filter((character) => {
+        const item = byId.get(character.animeId);
+        return item !== undefined && !nameGivesAway(character, item);
+      })
       .slice(0, limits.characterAnime);
     let added = 0;
     for (const character of pool) {
@@ -627,6 +689,7 @@ export function generateTriviaQuestions(input: {
         seed: `${key}:d`,
         count: 3,
         excludeTitles: [correctTitle],
+        filter: (candidate) => !relatedIds(item).has(candidate.id),
       });
       if (distractors.length < 3) continue;
       questions.push(
@@ -805,7 +868,7 @@ export function generateTriviaQuestions(input: {
         seed: `${key}:correct`,
         count: 1,
         excludeTitles: [title],
-        filter: (candidate) => candidate.id !== item.id,
+        filter: (candidate) => !relatedIds(item).has(candidate.id),
       })[0];
       if (!correct) continue;
       const correctTitle = displayTitle(correct);
@@ -864,7 +927,7 @@ export function generateTriviaQuestions(input: {
         seed: `${key}:correct`,
         count: 1,
         excludeTitles: [title],
-        filter: (candidate) => candidate.id !== item.id,
+        filter: (candidate) => !relatedIds(item).has(candidate.id),
       })[0];
       if (!correct) continue;
       const correctTitle = displayTitle(correct);
@@ -924,7 +987,7 @@ export function generateTriviaQuestions(input: {
         seed: `${key}:correct`,
         count: 1,
         excludeTitles: [title],
-        filter: (candidate) => candidate.id !== item.id,
+        filter: (candidate) => !relatedIds(item).has(candidate.id),
       })[0];
       if (!correct) continue;
       const correctTitle = displayTitle(correct);
@@ -981,7 +1044,8 @@ export function generateTriviaQuestions(input: {
         seed: `${key}:correct`,
         count: 1,
         excludeTitles: [title],
-        filter: (candidate) => candidate.episodes != null && candidate.episodes > episodes,
+        filter: (candidate) =>
+          candidate.episodes != null && candidate.episodes > episodes && !relatedIds(item).has(candidate.id),
       })[0];
       if (!correct) continue;
       const correctTitle = displayTitle(correct);
@@ -1035,7 +1099,8 @@ export function generateTriviaQuestions(input: {
         seed: `${key}:correct`,
         count: 1,
         excludeTitles: [title],
-        filter: (candidate) => candidate.year != null && candidate.year < year,
+        filter: (candidate) =>
+          candidate.year != null && candidate.year < year && !relatedIds(item).has(candidate.id),
       })[0];
       if (!correct) continue;
       const correctTitle = displayTitle(correct);
@@ -1082,10 +1147,9 @@ export function generateTriviaQuestions(input: {
     for (const item of anime) {
       if (added >= limits.animeCharacter) break;
       const title = displayTitle(item);
-      const localCharacters = (charactersByAnime.get(item.id) ?? []).slice(
-        0,
-        charactersPerAnime,
-      );
+      const localCharacters = (charactersByAnime.get(item.id) ?? [])
+        .filter((character) => !nameGivesAway(character, item))
+        .slice(0, charactersPerAnime);
       for (const character of localCharacters) {
         if (added >= limits.animeCharacter) break;
         const key = `gen:anime-character:${character.id}`;
@@ -1093,7 +1157,7 @@ export function generateTriviaQuestions(input: {
           seed: `${key}:d`,
           count: 3,
           excludeNames: [character.nameFull],
-          filter: (candidate) => candidate.animeId !== item.id,
+          filter: (candidate) => !relatedIds(item).has(candidate.animeId),
         });
         if (distractors.length < 3) continue;
         questions.push(
@@ -1142,7 +1206,7 @@ export function generateTriviaQuestions(input: {
         seed: `${key}:out`,
         count: 1,
         excludeNames: locals.map((character) => character.nameFull),
-        filter: (candidate) => candidate.animeId !== item.id,
+        filter: (candidate) => !relatedIds(item).has(candidate.animeId),
       })[0];
       if (!outsider) continue;
       questions.push(
@@ -1228,6 +1292,130 @@ export function generateTriviaQuestions(input: {
         }),
       );
     });
+  }
+
+  /* ── 19. Savoli kam animelar uchun qo‘shimcha savol ───────────────────── */
+  {
+    // Qahramonlari yo‘q filmlar va OVA’larda metama’lumot savollari eng qisqa
+    // o‘yinga ham yetmaydi — faqat shunday animelarga yana bitta savol qo‘shiladi:
+    // “keyinroq chiqqan”, eng yangi animelarga esa “kamroq qismli”.
+    const perAnime = new Map<string, number>();
+    for (const question of questions) {
+      // Anime tanlanganda beriladigan savollargina hisoblanadi.
+      if (!question.animeId) continue;
+      if (ANSWER_IS_ANIME_PREFIXES.some((prefix) => question.dedupeKeyBase.startsWith(prefix))) continue;
+      perAnime.set(question.animeId, (perAnime.get(question.animeId) ?? 0) + 1);
+    }
+
+    /** Bitta to‘g‘ri va uchta noto‘g‘ri anime; topilmasa null. */
+    const comparisonOptions = (
+      key: string,
+      item: GenAnime,
+      isCorrect: (candidate: GenAnime) => boolean,
+      isWrong: (candidate: GenAnime) => boolean,
+    ): GenAnime[] | null => {
+      const title = displayTitle(item);
+      const correct = pickDistinctAnime(anime, {
+        seed: `${key}:correct`,
+        count: 1,
+        excludeTitles: [title],
+        filter: (candidate) => isCorrect(candidate) && !relatedIds(item).has(candidate.id),
+      })[0];
+      if (!correct) return null;
+      const distractors = pickDistinctAnime(anime, {
+        seed: `${key}:d`,
+        count: 3,
+        excludeTitles: [title, displayTitle(correct)],
+        filter: isWrong,
+      });
+      return distractors.length < 3 ? null : [correct, ...distractors];
+    };
+
+    const laterQuestion = (item: GenAnime, index: number): LocalizedQuestion | null => {
+      const year = item.year;
+      if (year == null) return null;
+      const key = `gen:later:${item.id}`;
+      const options = comparisonOptions(
+        key,
+        item,
+        (candidate) => candidate.year != null && candidate.year > year,
+        (candidate) => candidate.year != null && candidate.year < year,
+      );
+      if (!options) return null;
+      const title = displayTitle(item);
+      const correct = options[0]!;
+      const correctTitle = displayTitle(correct);
+      return finalizeQuestion({
+        dedupeKeyBase: key,
+        category: "general",
+        difficulty: difficultyAt(index, anime.length),
+        animeId: item.id,
+        source: "generator",
+        optionValues: options.map((candidate) => perLocale(() => displayTitle(candidate))),
+        text: perLocale((locale) =>
+          locale === "uz"
+            ? `Quyidagi animelardan qaysi biri ${quoted(title, locale)} dan keyin chiqqan?`
+            : locale === "ru"
+              ? `Какое из этих аниме вышло позже, чем ${quoted(title, locale)}?`
+              : `Which of these anime premiered after ${quoted(title, locale)}?`,
+        ),
+        explanation: perLocale((locale) =>
+          locale === "uz"
+            ? `${quoted(correctTitle, locale)} ${correct.year}-yilda, ${quoted(title, locale)} esa ${year}-yilda chiqqan.`
+            : locale === "ru"
+              ? `${quoted(correctTitle, locale)} вышло в ${correct.year} году, а ${quoted(title, locale)} — в ${year}.`
+              : `${quoted(correctTitle, locale)} premiered in ${correct.year}, after ${quoted(title, locale)} in ${year}.`,
+        ),
+      });
+    };
+
+    const fewerEpisodesQuestion = (item: GenAnime, index: number): LocalizedQuestion | null => {
+      const episodes = item.episodes;
+      if (episodes == null) return null;
+      const key = `gen:fewer-episodes:${item.id}`;
+      const options = comparisonOptions(
+        key,
+        item,
+        (candidate) => candidate.episodes != null && candidate.episodes < episodes,
+        (candidate) => candidate.episodes != null && candidate.episodes > episodes,
+      );
+      if (!options) return null;
+      const title = displayTitle(item);
+      const correct = options[0]!;
+      const correctTitle = displayTitle(correct);
+      return finalizeQuestion({
+        dedupeKeyBase: key,
+        category: "general",
+        difficulty: difficultyAt(index, anime.length),
+        animeId: item.id,
+        source: "generator",
+        optionValues: options.map((candidate) => perLocale(() => displayTitle(candidate))),
+        text: perLocale((locale) =>
+          locale === "uz"
+            ? `Quyidagi animelardan qaysi birida ${quoted(title, locale)} dan kamroq qism bor?`
+            : locale === "ru"
+              ? `В каком из этих аниме меньше эпизодов, чем в ${quoted(title, locale)}?`
+              : `Which of these anime has fewer episodes than ${quoted(title, locale)}?`,
+        ),
+        explanation: perLocale((locale) =>
+          locale === "uz"
+            ? `${quoted(title, locale)} — ${episodes} qism, ${quoted(correctTitle, locale)} esa ${correct.episodes} qism.`
+            : locale === "ru"
+              ? `В ${quoted(title, locale)} — ${episodes} эпизодов, а в ${quoted(correctTitle, locale)} — ${correct.episodes}.`
+              : `${quoted(title, locale)} has ${episodes} episodes, while ${quoted(correctTitle, locale)} has ${correct.episodes}.`,
+        ),
+      });
+    };
+
+    let added = 0;
+    for (const [index, item] of anime.entries()) {
+      if (added >= limits.laterPremiere) break;
+      if ((perAnime.get(item.id) ?? 0) >= ALLOWED_ROUNDS[0]) continue;
+      const question = laterQuestion(item, index) ?? fewerEpisodesQuestion(item, index);
+      if (!question) continue;
+      questions.push(question);
+      added++;
+    }
   }
 
   return questions;

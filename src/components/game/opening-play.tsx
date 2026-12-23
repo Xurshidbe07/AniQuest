@@ -53,7 +53,7 @@ function asOpeningRound(round: PublicRound | null | undefined): PublicOpeningRou
   return round && round.kind === "opening" ? round : null;
 }
 
-export function OpeningPlay({ loggedIn }: { loggedIn: boolean }) {
+export function OpeningPlay({ loggedIn, maxRounds }: { loggedIn: boolean; maxRounds?: number }) {
   const t = useTranslations("play.game");
   const tOpening = useTranslations("play.opening");
   const tCommon = useTranslations("common");
@@ -287,6 +287,7 @@ export function OpeningPlay({ loggedIn }: { loggedIn: boolean }) {
         mode="opening"
         loggedIn={loggedIn}
         timeLimitSec={ROUND_TIME_LIMIT_SEC.opening}
+        maxRounds={maxRounds}
         onStarted={handleStarted}
       />
     );

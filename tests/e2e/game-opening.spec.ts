@@ -18,13 +18,13 @@ async function audioTokenInfo(page: Page): Promise<{ src: string; keys: string; 
 }
 
 test.describe("Openingni top rejimi", () => {
-  test("mehmon audio bosqichlarini ochadi (3→6→10→15s) va 5 raund o‘ynaydi", async ({ page }) => {
+  test("mehmon audio bosqichlarini ochadi (3→6→10→15s) va 10 raund o‘ynaydi", async ({ page }) => {
     await page.goto("/uz/play/opening");
     await expect(page.getByText("O‘yinni sozlang").first()).toBeVisible();
 
-    await page.getByRole("button", { name: "5 raund", exact: true }).click();
+    await page.getByRole("button", { name: "10 raund", exact: true }).click();
     await page.getByRole("button", { name: /O‘yinni boshlash/ }).click();
-    await page.waitForFunction(() => document.body.innerText.includes("1/5-raund"), null, {
+    await page.waitForFunction(() => document.body.innerText.includes("1/10-raund"), null, {
       timeout: 45_000,
     });
     await page.waitForTimeout(500);
@@ -49,10 +49,10 @@ test.describe("Openingni top rejimi", () => {
     await expect(maxButton).toBeVisible();
     await expect(maxButton).toBeDisabled();
 
-    // 5 raund: noto‘g‘ri javoblar, feedbackda anime va qo‘shiq nomi ko‘rinadi
-    for (let roundNo = 1; roundNo <= 5; roundNo++) {
+    // 10 raund: noto‘g‘ri javoblar, feedbackda anime va qo‘shiq nomi ko‘rinadi
+    for (let roundNo = 1; roundNo <= 10; roundNo++) {
       if (roundNo > 1) {
-        await page.waitForFunction((n) => document.body.innerText.includes(`${n}/5-raund`), roundNo, {
+        await page.waitForFunction((n) => document.body.innerText.includes(`${n}/10-raund`), roundNo, {
           timeout: 30_000,
         });
         await page.waitForTimeout(350);
@@ -71,7 +71,7 @@ test.describe("Openingni top rejimi", () => {
         await expect(status).toContainText("Qo‘shiq:");
       }
 
-      if (roundNo < 5) {
+      if (roundNo < 10) {
         await page.getByRole("button", { name: "Keyingi raund", exact: true }).click();
       } else {
         await page.getByRole("button", { name: "O‘yinni yakunlash", exact: true }).click();
@@ -79,7 +79,7 @@ test.describe("Openingni top rejimi", () => {
     }
 
     await expect(page.getByText("O‘yin yakunlandi!").first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator("ul.divide-y > li")).toHaveCount(5);
+    await expect(page.locator("ul.divide-y > li")).toHaveCount(10);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(300);

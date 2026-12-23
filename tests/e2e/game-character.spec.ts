@@ -31,16 +31,16 @@ async function waitImageLoaded(page: Page): Promise<void> {
 }
 
 test.describe("Qahramonni top rejimi", () => {
-  test("mehmon 5 raund o‘ynaydi: yordam, xato-retry, to‘g‘ri javob, hisobot va natijalar", async ({
+  test("mehmon 10 raund o‘ynaydi: yordam, xato-retry, to‘g‘ri javob, hisobot va natijalar", async ({
     page,
   }) => {
     await page.goto("/uz/play/character");
     await expect(page.getByText("O‘yinni sozlang").first()).toBeVisible();
 
-    await page.getByRole("button", { name: "5 raund", exact: true }).click();
+    await page.getByRole("button", { name: "10 raund", exact: true }).click();
     await page.getByRole("button", { name: /O‘yinni boshlash/ }).click();
 
-    await page.waitForFunction(() => document.body.innerText.includes("1/5-raund"), null, {
+    await page.waitForFunction(() => document.body.innerText.includes("1/10-raund"), null, {
       timeout: 45_000,
     });
     await waitImageLoaded(page);
@@ -81,9 +81,9 @@ test.describe("Qahramonni top rejimi", () => {
     // 1-raunddan keyin Keyingi raund (dialog yopilgach fokus tugmaga qaytadi)
     await page.getByRole("button", { name: "Keyingi raund", exact: true }).first().click();
 
-    // 2–5-raundlar: klaviatura (Enter) bilan boshqarish, 3 ta xato urinish raundni yakunlaydi
-    for (let roundNo = 2; roundNo <= 5; roundNo++) {
-      await page.waitForFunction((n) => document.body.innerText.includes(`${n}/5-raund`), roundNo, {
+    // 2–10-raundlar: klaviatura (Enter) bilan boshqarish, 3 ta xato urinish raundni yakunlaydi
+    for (let roundNo = 2; roundNo <= 10; roundNo++) {
+      await page.waitForFunction((n) => document.body.innerText.includes(`${n}/10-raund`), roundNo, {
         timeout: 30_000,
       });
       await waitImageLoaded(page);
@@ -101,7 +101,7 @@ test.describe("Qahramonni top rejimi", () => {
       await box.press("Enter");
       await expect(page.getByText("To‘g‘ri javob:").first()).toBeVisible();
 
-      if (roundNo < 5) {
+      if (roundNo < 10) {
         await expect(page.getByRole("button", { name: "Keyingi raund", exact: true }).first()).toBeVisible();
         await page.keyboard.press("Enter");
       } else {
@@ -111,7 +111,7 @@ test.describe("Qahramonni top rejimi", () => {
 
     await page.keyboard.press("Enter");
     await expect(page.getByText("O‘yin yakunlandi!").first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator("ul.divide-y > li")).toHaveCount(5);
+    await expect(page.locator("ul.divide-y > li")).toHaveCount(10);
 
     const guestResults = await page.evaluate(() => {
       const raw = localStorage.getItem("animequiz:guestResults");

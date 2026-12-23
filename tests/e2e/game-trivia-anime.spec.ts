@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { expectNoHorizontalOverflow, waitForHydration } from "./helpers";
 
 test.describe("Trivia: anime bo‘yicha savollar", () => {
-  test("tanlangan anime bo‘yicha 5 raund o‘ynaladi", async ({ page }) => {
+  test("tanlangan anime bo‘yicha 10 raund o‘ynaladi", async ({ page }) => {
     await page.goto("/uz/play/trivia");
     await expect(page.getByText("O‘yinni sozlang").first()).toBeVisible();
 
@@ -16,18 +17,18 @@ test.describe("Trivia: anime bo‘yicha savollar", () => {
     // Tanlangandan so‘ng savollar soni ko‘rsatiladi.
     await expect(page.getByText(/ta savol mavjud/)).toBeVisible({ timeout: 15_000 });
 
-    await page.getByRole("button", { name: "5 raund", exact: true }).click();
+    await page.getByRole("button", { name: "10 raund", exact: true }).click();
     await page.getByRole("button", { name: /O‘yinni boshlash/ }).click();
-    await page.waitForFunction(() => document.body.innerText.includes("1/5-raund"), null, {
+    await page.waitForFunction(() => document.body.innerText.includes("1/10-raund"), null, {
       timeout: 45_000,
     });
 
     // Sessiya davomida tanlangan anime nomi ko‘rinib turadi.
     await expect(page.getByTitle("Tokyo Ghoul")).toBeVisible();
 
-    for (let roundNo = 1; roundNo <= 5; roundNo++) {
+    for (let roundNo = 1; roundNo <= 10; roundNo++) {
       if (roundNo > 1) {
-        await page.waitForFunction((n) => document.body.innerText.includes(`${n}/5-raund`), roundNo, {
+        await page.waitForFunction((n) => document.body.innerText.includes(`${n}/10-raund`), roundNo, {
           timeout: 30_000,
         });
       }
@@ -45,14 +46,39 @@ test.describe("Trivia: anime bo‘yicha savollar", () => {
         `round ${roundNo}: ${questionText}`,
       ).toContain("Tokyo Ghoul");
 
-      if (roundNo < 5) {
+      if (roundNo < 10) {
         await page.keyboard.press("Enter");
       }
     }
 
     await page.keyboard.press("Enter");
     await expect(page.getByText("O‘yin yakunlandi!").first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator("ul.divide-y > li")).toHaveCount(5);
+    await expect(page.locator("ul.divide-y > li")).toHaveCount(10);
+  });
+
+  test("tayyor franshiza testi bir bosishda tanlanadi va savollar syujet bo‘yicha", async ({ page }) => {
+    await page.goto("/uz/play/trivia");
+    await waitForHydration(page);
+
+    const quizzes = page.getByTestId("franchise-quizzes");
+    await quizzes.getByRole("button", { name: /^Yana \d+ ta$/ }).click();
+    const chip = quizzes.getByRole("button", { name: "Steins;Gate", exact: true });
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#quiz-anime")).toHaveValue("Steins;Gate");
+    await expect(page.getByText(/tasi syujet bo‘yicha/)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "5 raund", exact: true })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "20 raund", exact: true }).click();
+    await page.getByRole("button", { name: /O‘yinni boshlash/ }).click();
+    await page.waitForFunction(() => document.body.innerText.includes("1/20-raund"), null, {
+      timeout: 45_000,
+    });
+    await expect(page.locator("main h2").first()).toContainText("«Steins;Gate»:");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(300);
+    await expectNoHorizontalOverflow(page);
   });
 
   test("API: anime filtri faqat trivia uchun va sessiyaga saqlanadi", async ({ request }) => {
@@ -68,18 +94,20 @@ test.describe("Trivia: anime bo‘yicha savollar", () => {
     expect(info.ok()).toBeTruthy();
     const infoBody = (await info.json()) as {
       totalQuestions: number;
+      loreQuestions: number;
       allowedRounds: number[];
     };
-    expect(infoBody.totalQuestions).toBeGreaterThanOrEqual(15);
-    expect(infoBody.allowedRounds).toEqual([5, 10, 15]);
+    expect(infoBody.totalQuestions).toBeGreaterThanOrEqual(20);
+    expect(infoBody.loreQuestions).toBeGreaterThanOrEqual(20);
+    expect(infoBody.allowedRounds).toEqual([10, 15, 20]);
 
     const wrongMode = await request.post("/api/games", {
-      data: { mode: "character", difficulty: 3, rounds: 5, locale: "uz", animeId: anime!.id },
+      data: { mode: "character", difficulty: 3, rounds: 10, locale: "uz", animeId: anime!.id },
     });
     expect(wrongMode.status()).toBe(400);
 
     const created = await request.post("/api/games", {
-      data: { mode: "trivia", difficulty: 3, rounds: 15, locale: "uz", animeId: anime!.id },
+      data: { mode: "trivia", difficulty: 3, rounds: 20, locale: "uz", animeId: anime!.id },
     });
     expect(created.status()).toBe(201);
     const game = (await created.json()) as {
@@ -95,13 +123,13 @@ test.describe("Trivia: anime bo‘yicha savollar", () => {
     expect(game.session.animeTitle).toBe("Tokyo Ghoul");
     expect(game.round.kind).toBe("trivia");
 
-    // 15 raundning barchasini o‘ynab bo‘lgach, hech bir savol takrorlanmasligi kerak.
+    // 20 raundning barchasini o‘ynab bo‘lgach, hech bir savol takrorlanmasligi kerak.
     // Bir xil matnli ikki xil savol bo‘lishi mumkin (masalan, «qaysi qahramon shu animedan?»
     // turli qahramonlar bilan), shuning uchun savol matni + to‘g‘ri javob bilan solishtiramiz.
     const askedQuestions = new Set<string>();
     let round = game.round;
     const sessionId = game.session.id;
-    for (let roundNo = 1; roundNo <= 15; roundNo++) {
+    for (let roundNo = 1; roundNo <= 20; roundNo++) {
       const current = round;
       const answer = await request.post(`/api/games/${sessionId}/answer`, {
         data: { roundNo: current.roundNo, answer: current.options[0]!.id },
@@ -126,12 +154,12 @@ test.describe("Trivia: anime bo‘yicha savollar", () => {
       );
       askedQuestions.add(signature);
 
-      if (roundNo < 15) {
+      if (roundNo < 20) {
         expect(body.nextRound?.kind).toBe("trivia");
         round = body.nextRound!;
       } else {
         expect(body.nextRound).toBeNull();
-        expect(body.summary?.totalRounds).toBe(15);
+        expect(body.summary?.totalRounds).toBe(20);
       }
     }
   });

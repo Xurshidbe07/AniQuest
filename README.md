@@ -12,9 +12,9 @@ O‘zbekiston uchun anime viktorina platformasi: **qahramonni top**, **anime sav
 | Bo‘lim | Tavsif |
 | --- | --- |
 | 🕵️ Qahramonni top | Xira/yaqinlashtirilgan rasmdan qahramon ismini topish. 3 urinish, 3 yordam (janr → yil → birinchi harf), 30 s. Har xato/yordam rasmni oydinlashtiradi. |
-| 🧠 Anime savollari | 56 817 ta tasdiqlangan savol (18 939 tadan uch tilda, 1000 animening barchasi qamrab olingan), 18 xil savol turi, 4 variant, 20 s, klaviatura `1-4` / `Enter`. Trivia’da xohlagan animani tanlab, faqat shu anime bo‘yicha o‘ynash mumkin (5/10/15 raund, savollar soniga qarab). |
+| 🧠 Anime savollari | 58 803 ta tasdiqlangan savol (19 601 tadan uch tilda; 1000 animening har birida kamida 10 ta): 36 mashhur franshiza bo‘yicha 826 ta qo‘lda yozilgan syujet savoli, musiqa savollari va AniList ma’lumotlaridan yaratilgan 18 xil savol turi. 4 variant, 20 s, klaviatura `1-4` / `Enter`. Xohlagan animeni tanlab, faqat shu anime bo‘yicha o‘ynash mumkin (10/15/20 raund, savollar soniga qarab); syujet testlari bir bosishda tanlanadi. |
 | 🎵 Openingni top | 15 soniyalik audio parcha bosqichma-bosqich ochiladi: 3 → 6 → 10 → 15 s (ball koeffitsienti 1.0 → 0.5). Javob — anime nomi (autocomplete) + ixtiyoriy qo‘shiq nomi bonusi. |
-| 📅 Kunlik challenge | Har kuni 00:00 (Asia/Tashkent) yangi 5 raund: 2 qahramon, 1 opening, 2 trivia. Barcha foydalanuvchilarga bir xil savollar, kuniga bitta urinish, streak, emoji-grid va OG karta bilan ulashish. |
+| 📅 Kunlik challenge | Har kuni 00:00 (Asia/Tashkent) yangi 5 raund: 2 qahramon, 1 opening, 2 trivia (syujet va musiqa savollari ustun). Barcha foydalanuvchilarga bir xil savollar, kuniga bitta urinish, streak, emoji-grid va OG karta bilan ulashish. |
 | 🏆 Reyting | Kunlik / haftalik (oxirgi 7 kun) / umumiy. Natija o‘yin tugashi bilan darhol ko‘rinadi (Redis sorted set yoki xotira + DB rebuild). |
 | 👤 Profil | XP, daraja, streak, rejimlar bo‘yicha statistika, mehmon natijalarini hisobga biriktirish. |
 | 🛠 Admin panel | Savollar CRUD (qoralama → tasdiqlash → rad etish), hisobotlarni ko‘rish/hal qilish. |
@@ -60,8 +60,8 @@ cp .env.example .env
 ```bash
 npm run db:deploy        # migratsiyalar (prisma migrate deploy)
 npm run db:seed          # 1000 anime + 5823 qahramon (data/*.json snapshotidan, tarmoqsiz)
-npm run questions:generate   # 56 817 trivia savoli (18 939 × 3 til) - approved
-npm run ingest:openings      # 20 opening (AnimeThemes yoki lokal ffmpeg fallback)
+npm run questions:generate   # 58 803 trivia savoli (19 601 × 3 til) - approved
+npm run ingest:openings      # 30 opening (AnimeThemes yoki lokal ffmpeg fallback)
 ```
 
 ### 4. Ishga tushirish
@@ -106,8 +106,8 @@ To‘liq ro‘yxat va izohlar `.env.example` da. Qisqacha:
 | `npm run build` / `npm run start` | Production build / server |
 | `npm run lint` | ESLint (`--max-warnings=0`) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm run test` | Vitest unit testlar (108 ta) |
-| `npm run test:e2e` | Playwright e2e (20 ta test) |
+| `npm run test` | Vitest unit testlar (136 ta) |
+| `npm run test:e2e` | Playwright e2e (23 ta test) |
 | `npm run format` / `format:check` | Prettier |
 | `npm run db:generate` | Prisma Client |
 | `npm run db:migrate` / `db:deploy` | Migratsiyalar (dev / prod) |
@@ -117,7 +117,7 @@ To‘liq ro‘yxat va izohlar `.env.example` da. Qisqacha:
 | `npm run db:backup` | `pg_dump | gzip` → `backups/` (oxirgi 14 nusxa) |
 | `npm run ingest` | AniList’dan yangi ma’lumot (`--pages`, `--from-snapshot`, `--no-cache`) |
 | `npm run ingest:openings` | Openinglar (AnimeThemes + ffmpeg; `--force`) |
-| `npm run questions:generate` | Trivia savollarini yaratish (`--force` yangilaydi) |
+| `npm run questions:generate` | Trivia savollarini yaratish (`--force` yangilaydi, lore banki tuzatilganda ham) |
 | `npm run questions:draft` | AI yoki deterministik **qoralama** savollar (`--count`, `--locale`, `--dry`) |
 | `npm run images:prebuild` | Qahramon rasmlarini oldindan keshlash |
 | `npm run leaderboard:rebuild` | Reytingni DB’dan to‘liq qayta qurish |
@@ -151,7 +151,7 @@ anime-quiz/
 │  │  ├─ game/                # engine, scoring, verify, seed, urls, character-image, after-finish
 │  │  ├─ daily/               # seed/picks, status, share
 │  │  ├─ leaderboard/         # service (Redis/xotira/DB), types
-│  │  ├─ questions/           # shablonlar, generator
+│  │  ├─ trivia/              # shablonlar, franshizalar, lore (qo‘lda yozilgan syujet savollari)
 │  │  ├─ ingest/              # AniList normalizatsiyasi
 │  │  ├─ security/tokens.ts   # HMAC imzolangan tokenlar (rasm/audio)
 │  │  ├─ api/                 # Zod sxemalar, javob yordamchilari
@@ -180,7 +180,7 @@ anime-quiz/
 - **Fuzzy javob:** NFKD normalizatsiya, diakritiklar, taxalluslar, teskari so‘z tartibi, `pg_trgm` + Levenshtein.
 - **Rate limiting:** `/api/games/*` (40/240/120/60 per min), `/api/reports` (10/min); Upstash yoki xotira.
 - **Validatsiya:** har bir API endpoint Zod bilan; xatolar `{ error: { code, message } }`, klient `errors.<code>` orqali tarjima qiladi.
-- **Trivia tanlovi:** har sessiyada savollar va shablon turlari takrorlanmaydi (`usedQuestionIds` / `usedTemplates` bo‘yicha rotatsiya); anime tanlansa barcha savollar shu animega tegishli bo‘ladi va raund soni mavjud savollar sonidan oshmaydi.
+- **Trivia tanlovi:** har sessiyada savollar va shablon turlari takrorlanmaydi (`usedQuestionIds` / `usedTemplates` bo‘yicha rotatsiya); anime tanlansa barcha savollar shu animega (franshizada — barcha fasl va filmlariga) tegishli bo‘ladi va raund soni mavjud savollar sonidan oshmaydi. Qo‘lda yozilgan savollar generatornikidan oldin beriladi.
 - **Kunlik challenge:** `seed = sha256("anime-quiz:daily:" + date)`; `[character, character, opening, trivia, trivia]`; `DailyEntry @@unique([challengeId, userId])`; streak `UserStats.lastPlayedDate` bo‘yicha (Asia/Tashkent).
 - **Reyting:** `finish` commit’idan keyin `onSessionFinished` → `syncUserToLeaderboard`; Redis yo‘qolsa `leaderboard:rebuild` yoki avtomatik `ensureRedis`.
 - **i18n:** typed messages (`src/global.d.ts`), uch til kalitlari parity testi.
@@ -196,8 +196,8 @@ npm run lint && npm run typecheck && npm run test
 npm run test:e2e            # dev yoki prod server ishlab turishi kerak (reuseExistingServer)
 ```
 
-- **Unit:** 8 fayl, 121 test (scoring, fuzzy verify, daily seed/streak, i18n parity, shablonlar, ingest, utils).
-- **E2E (Playwright, Chromium):** 22 test — bosh sahifa/3 til/mavzu/SEO/404, qahramon (yordam, xato-retry, to‘g‘ri javob, hisobot), trivia (`1`/`Enter` klaviatura, anime bo‘yicha 5/15 raund va API), opening (3→6→10→15 s, opaque audio token), daily (login CTA, to‘liq oqim, natija, OG, ulashish, 409, reload, home holati), leaderboard (tablar, API < 1 s, 400, mobil), admin (anonim rad, savol CRUD, hisobot), a11y/mobil overflow.
+- **Unit:** 9 fayl, 136 test (scoring, fuzzy verify, daily seed/streak, i18n parity, shablonlar, lore banki, savol tanlovi, ingest, utils).
+- **E2E (Playwright, Chromium):** 23 test — bosh sahifa/3 til/mavzu/SEO/404, qahramon (yordam, xato-retry, to‘g‘ri javob, hisobot), trivia (`1`/`Enter` klaviatura, anime bo‘yicha 10 raund, franshiza testi va API), opening (3→6→10→15 s, opaque audio token), daily (login CTA, to‘liq oqim, natija, OG, ulashish, 409, reload, home holati), leaderboard (tablar, API < 1 s, 400, mobil), admin (anonim rad, savol CRUD, hisobot), a11y/mobil overflow.
 - **Lighthouse (mobile, production build):** natijalar `HANDOVER.md` da.
 
 E2E muhit sozlamalari (`playwright.config.ts`): `.env` `dotenv/config` orqali yuklanadi; `PLAYWRIGHT_BASE_URL` berilsa tayyor serverga qarshi ishlaydi; `PLAYWRIGHT_WEB_SERVER_COMMAND="npm run start"` bilan prod serverda ishga tushirish mumkin.

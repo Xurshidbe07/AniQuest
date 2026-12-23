@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { ALLOWED_ROUNDS, type Difficulty, type PlayableMode, type StartGameResponse } from "@/lib/game/types";
 import { DIFFICULTY_MULTIPLIERS, difficultyMultiplier } from "@/lib/game/scoring";
 import { parseApiError, readJsonSafe } from "@/lib/client/api";
+import type { FranchiseQuiz } from "@/lib/trivia/franchise-quizzes";
 
 const DIFFICULTIES: Difficulty[] = [1, 2, 3, 4, 5];
 
@@ -29,14 +30,20 @@ type RoundCount = (typeof ALLOWED_ROUNDS)[number];
 type AnimeQuizInfo = {
   anime: { id: string; title: string; titleRomaji: string; year: number | null };
   totalQuestions: number;
+  loreQuestions: number;
   allowedRounds: number[];
 };
+
+/** Yig‘ilgan holatda ko‘rinadigan franshiza testlari soni. */
+const FRANCHISES_COLLAPSED = 8;
 
 export function GameSetup({
   mode,
   loggedIn,
   timeLimitSec,
   animePicker = false,
+  franchiseQuizzes = [],
+  maxRounds,
   onStarted,
 }: {
   mode: PlayableMode;
@@ -44,6 +51,10 @@ export function GameSetup({
   timeLimitSec: number;
   /** Faqat trivia uchun: anime tanlash (savollarni bitta anime bilan cheklash). */
   animePicker?: boolean;
+  /** Tayyor syujet testlari — bir bosishda tanlanadi. */
+  franchiseQuizzes?: FranchiseQuiz[];
+  /** Raundlar sonining yuqori chegarasi (masalan, tayyor openinglar soni). */
+  maxRounds?: number;
   onStarted: (data: StartGameResponse) => void;
 }) {
   const t = useTranslations("play.setup");
@@ -62,6 +73,7 @@ export function GameSetup({
   const [animeInfo, setAnimeInfo] = React.useState<AnimeQuizInfo | null>(null);
   const [animeChecking, setAnimeChecking] = React.useState(false);
   const [animeInfoError, setAnimeInfoError] = React.useState(false);
+  const [showAllFranchises, setShowAllFranchises] = React.useState(false);
 
   React.useEffect(() => {
     if (!anime) {
@@ -114,6 +126,14 @@ export function GameSetup({
   const animeBlocked =
     Boolean(anime) &&
     (animeChecking || (animeInfo !== null && animeInfo.allowedRounds.length === 0));
+  const overMaxRounds = (count: number) => maxRounds !== undefined && count > maxRounds;
+  const startBlocked = animeBlocked || overMaxRounds(rounds);
+
+  const visibleFranchises = showAllFranchises
+    ? franchiseQuizzes
+    : franchiseQuizzes.filter(
+        (quiz, index) => index < FRANCHISES_COLLAPSED || quiz.animeId === anime?.id,
+      );
 
   function clearAnime() {
     setAnime(null);
@@ -121,7 +141,7 @@ export function GameSetup({
   }
 
   async function handleStart() {
-    if (inFlightRef.current || animeBlocked) return;
+    if (inFlightRef.current || startBlocked) return;
     inFlightRef.current = true;
     setStarting(true);
     setError(null);
@@ -213,7 +233,12 @@ export function GameSetup({
                 {anime && animeInfo ? (
                   animeInfo.allowedRounds.length > 0 ? (
                     <span className="text-emerald-600 dark:text-emerald-400">
-                      {t("animeAvailable", { count: animeInfo.totalQuestions })}
+                      {animeInfo.loreQuestions > 0
+                        ? t("animeAvailableLore", {
+                            count: animeInfo.totalQuestions,
+                            lore: animeInfo.loreQuestions,
+                          })
+                        : t("animeAvailable", { count: animeInfo.totalQuestions })}
                     </span>
                   ) : (
                     <span className="text-destructive">{t("animeNotEnough")}</span>
@@ -226,6 +251,55 @@ export function GameSetup({
                   <span className="text-muted-foreground">{t("animeOptional")}</span>
                 ) : null}
               </div>
+
+              {franchiseQuizzes.length > 0 ? (
+                <div className="mt-2.5">
+                  <p className="text-xs font-medium text-muted-foreground">{t("franchiseQuizzes")}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5" data-testid="franchise-quizzes">
+                    {visibleFranchises.map((quiz) => {
+                      const active = anime?.id === quiz.animeId;
+                      return (
+                        <button
+                          key={quiz.animeId}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            if (active) {
+                              clearAnime();
+                              return;
+                            }
+                            setAnime({ id: quiz.animeId, title: quiz.title });
+                            setAnimeQuery(quiz.title);
+                          }}
+                          disabled={starting}
+                          className={cn(
+                            "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60",
+                            active
+                              ? "border-brand-crimson bg-brand-crimson/10 text-brand-crimson"
+                              : "border-border bg-background/60 hover:border-brand-crimson/40 hover:bg-muted",
+                          )}
+                        >
+                          {quiz.title}
+                        </button>
+                      );
+                    })}
+                    {franchiseQuizzes.length > FRANCHISES_COLLAPSED ? (
+                      <button
+                        type="button"
+                        aria-expanded={showAllFranchises}
+                        onClick={() => setShowAllFranchises((value) => !value)}
+                        className="rounded-full px-3 py-1.5 text-xs font-semibold text-brand-teal outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {showAllFranchises
+                          ? t("franchiseLess")
+                          : t("franchiseMore", {
+                              count: franchiseQuizzes.length - visibleFranchises.length,
+                            })}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </fieldset>
           ) : null}
 
@@ -272,7 +346,9 @@ export function GameSetup({
             <div className="mt-2.5 grid grid-cols-3 gap-2">
               {ALLOWED_ROUNDS.map((count) => {
                 const active = rounds === count;
-                const unavailable = Boolean(animeInfo) && !animeInfo!.allowedRounds.includes(count);
+                const unavailable =
+                  (Boolean(animeInfo) && !animeInfo!.allowedRounds.includes(count)) ||
+                  overMaxRounds(count);
                 return (
                   <button
                     key={count}
@@ -280,7 +356,11 @@ export function GameSetup({
                     aria-pressed={active}
                     onClick={() => setRounds(count)}
                     disabled={starting || unavailable}
-                    title={unavailable ? t("animeNotEnough") : undefined}
+                    title={
+                      unavailable
+                        ? t(overMaxRounds(count) ? "openingsNotEnough" : "animeNotEnough")
+                        : undefined
+                    }
                     className={cn(
                       "rounded-2xl border px-3 py-3.5 text-sm font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45",
                       active && !unavailable
@@ -340,7 +420,7 @@ export function GameSetup({
             size="lg"
             className="w-full"
             onClick={() => void handleStart()}
-            disabled={starting || animeBlocked}
+            disabled={starting || startBlocked}
           >
             {starting ? (
               <>

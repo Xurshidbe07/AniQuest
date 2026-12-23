@@ -7,12 +7,13 @@
  *   npm run questions:generate -- --dry    — DB ga yozmasdan hisobot chiqaradi
  *
  * Manba: AniList metama’lumotlari (anime: yil, studiya, janr, format, epizodlar;
- * qahramonlar) + qo‘lda tekshirilgan musiqa va syujet savollari.
+ * qahramonlar) + qo‘lda yozilgan musiqa va syujet (lore) savollari.
  */
 import "dotenv/config";
 import type { AppLocale, Prisma } from "@prisma/client";
 import { prisma } from "../src/lib/db/prisma";
 import { CURATED_PLOTS, CURATED_SONGS } from "../src/lib/trivia/curated";
+import { buildLoreQuestions, LORE_BANK } from "../src/lib/trivia/lore";
 import {
   TRIVIA_LOCALES,
   expandForLocale,
@@ -58,18 +59,23 @@ async function main() {
           { dedupeKey: { startsWith: "gen:" } },
           { dedupeKey: { startsWith: "music:" } },
           { dedupeKey: { startsWith: "plot:" } },
+          { dedupeKey: { startsWith: "lore:" } },
         ],
       },
       select: { dedupeKey: true },
     }),
   ]);
 
-  const generated = generateTriviaQuestions({
-    anime,
-    characters,
-    curatedSongs: CURATED_SONGS,
-    curatedPlots: CURATED_PLOTS,
-  });
+  const lore = buildLoreQuestions(anime, LORE_BANK);
+  const generated = [
+    ...generateTriviaQuestions({
+      anime,
+      characters,
+      curatedSongs: CURATED_SONGS,
+      curatedPlots: CURATED_PLOTS,
+    }),
+    ...lore,
+  ];
 
   const perAnime = new Map<string, number>();
   for (const question of generated) {
@@ -95,7 +101,12 @@ async function main() {
   const byTemplate = new Map<string, number>();
   for (const question of generated) {
     const parts = question.dedupeKeyBase.split(":");
-    const prefix = parts.length >= 2 ? `${parts[0]}:${parts[1]}` : question.dedupeKeyBase;
+    const prefix =
+      parts[0] === "lore"
+        ? "lore"
+        : parts.length >= 2
+          ? `${parts[0]}:${parts[1]}`
+          : question.dedupeKeyBase;
     byTemplate.set(prefix, (byTemplate.get(prefix) ?? 0) + 1);
   }
   console.log("Shablonlar bo‘yicha:");
@@ -135,6 +146,7 @@ async function main() {
           { dedupeKey: { startsWith: "gen:" } },
           { dedupeKey: { startsWith: "music:" } },
           { dedupeKey: { startsWith: "plot:" } },
+          { dedupeKey: { startsWith: "lore:" } },
         ],
       },
     });

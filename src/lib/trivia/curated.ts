@@ -298,14 +298,14 @@ export const CURATED_PLOTS: CuratedPlot[] = [
       en: "What creature does Ken Kaneki become in «Tokyo Ghoul»?",
     },
     options: [
-      { uz: "Bir ko‘zli gul (ghoul)", ru: "Одноглазый гуль", en: "A one-eyed ghoul" },
+      { uz: "Bir ko‘zli g‘ul", ru: "Одноглазый гуль", en: "A one-eyed ghoul" },
       { uz: "Titan", ru: "Титан", en: "A Titan" },
       { uz: "Shinigami", ru: "Синигами", en: "A Shinigami" },
       { uz: "Vampir", ru: "Вампир", en: "A vampire" },
     ],
     correctIndex: 0,
     explanation: {
-      uz: "Organ transplantatsiyasidan so‘ng Kaneki yarim inson, yarim gulga aylanadi.",
+      uz: "Organ transplantatsiyasidan so‘ng Kaneki yarim inson, yarim g‘ulga aylanadi.",
       ru: "После пересадки органов Канеки становится наполовину человеком, наполовину гулем.",
       en: "After an organ transplant, Kaneki becomes half-human, half-ghoul.",
     },

@@ -6,7 +6,8 @@ import {
   normalizeAnswer,
 } from "./verify";
 import { GameError } from "./errors";
-import { orderTriviaCandidates } from "./trivia-pool";
+import { ANSWER_IS_ANIME_PREFIXES, orderTriviaCandidates } from "./trivia-pool";
+import { findFranchise } from "@/lib/trivia/franchises";
 import { CHARACTER_MAX_ATTEMPTS } from "./types";
 import type {
   CharacterRoundMeta,
@@ -181,6 +182,35 @@ export type PickTriviaOptions = {
   usedTemplates?: readonly string[];
 };
 
+async function franchiseAnimeIds(db: DbClient, animeId: string): Promise<string[]> {
+  const anime = await db.anime.findUnique({
+    where: { id: animeId },
+    select: { titleRomaji: true },
+  });
+  const franchise = anime ? findFranchise(anime.titleRomaji) : undefined;
+  if (!franchise) return [animeId];
+  const rows = await db.anime.findMany({
+    where: { titleRomaji: { in: [...franchise.anime] } },
+    select: { id: true },
+  });
+  return rows.map((row) => row.id);
+}
+
+/**
+ * Anime tanlanganda beriladigan savollar: franshizaning barcha fasl va filmlari,
+ * javobi shu animening o‘zi bo‘lgan savollarsiz.
+ */
+export async function animeQuestionWhere(db: DbClient, animeId: string) {
+  return {
+    animeId: { in: await franchiseAnimeIds(db, animeId) },
+    // Admin qo‘shgan savollarda dedupeKey yo‘q — SQL’da NULL alohida tekshiriladi.
+    OR: [
+      { dedupeKey: null },
+      { AND: ANSWER_IS_ANIME_PREFIXES.map((prefix) => ({ NOT: { dedupeKey: { startsWith: prefix } } })) },
+    ],
+  } satisfies Prisma.QuestionWhereInput;
+}
+
 export async function pickTrivia(
   db: DbClient,
   seed: string,
@@ -194,7 +224,7 @@ export async function pickTrivia(
     where: {
       status: "approved",
       locale,
-      ...(options.animeId ? { animeId: options.animeId } : {}),
+      ...(options.animeId ? await animeQuestionWhere(db, options.animeId) : {}),
     },
     select: { id: true, difficulty: true, dedupeKey: true },
     orderBy: { id: "asc" },

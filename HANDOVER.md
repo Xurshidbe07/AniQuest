@@ -67,8 +67,8 @@ Productionda `ENABLE_DEMO_LOGIN="false"` qilinishi **shart** (aks holda har kim 
 npm.cmd install
 npm.cmd run db:deploy
 npm.cmd run db:seed              # 1000 anime + 5823 qahramon (snapshot)
-npm.cmd run questions:generate   # 1137 savol
-npm.cmd run ingest:openings      # 20 opening
+npm.cmd run questions:generate   # 58 803 savol (19 601 × 3 til)
+npm.cmd run ingest:openings      # 30 opening
 
 # 3) Dev yoki production
 npm.cmd run dev                  # http://localhost:3000
@@ -78,7 +78,7 @@ npm.cmd run build; npm.cmd run start
 
 Muhim: bu Windows muhitida `npm` o‘rniga **`npm.cmd`** ishlatiladi (`npm.ps1` bloklangan). `.env` faylini shell orqali o‘qish taqiqlangan (secrets guard) — Node skriptlarida `dotenv/config` ishlatiladi.
 
-Demo login: `/uz/login` → `#login-name`, `#login-email` → **"Demo hisob bilan kirish"** → `/profile`. Admin: `admin@animequiz.uz`.
+Demo login: `/uz/login` → `#login-name`, `#login-email` → **"Demo hisob bilan kirish"** → `/profile`. Admin: `.env` dagi `ADMIN_EMAILS` (standart `admin@aniquestuz.com`).
 
 ---
 
@@ -245,3 +245,14 @@ Test foydalanuvchilari (`*@example.com`), ularning sessiyalari, kunlik yozuvlari
 - Oxirgi commit: `b5ac026` — "Anime Quiz 1.1: to'liq platforma (11 bosqich), Lighthouse optimizatsiyalari, e2e va hujjatlar". Oldingi commitlar: `7a148b7` (asosiy manba + README), `38a8f73` (Initial commit).
 - Tekshirish: `git ls-remote origin` → `refs/heads/main = b5ac026…`, `git status` toza.
 - Repozitoriy: <https://github.com/Xurshidbe07/AniQuest>.
+
+---
+
+## 13. Yangilanish (2026-12-22): savollar sifati va 10/15/20 raund
+
+- **Syujet savollari:** `src/lib/trivia/lore/*.ts` — 36 franshiza, 826 ta savol (uz/ru/en). Sabablari: `DECISIONS.md` §12.
+- **Production:** merge’dan keyin DB’ga qarshi bir marta `npm run questions:generate -- --reset` ishga tushiring. Oddiy `questions:generate` faqat yangi savollarni qo‘shadi, eski xato savollar qoladi. `--reset` avto-savollarni (generator/curated) o‘chirib qaytadan yozadi: ularga admin’da qilingan tahrir va rad etishlar yo‘qoladi, qo‘lda qo‘shilgan (`manual`) savollar qoladi.
+- **Lore’ni tahrirlash:** variant yoki qiyinlik o‘zgarsa `-- --force`. Inglizcha savol matni o‘zgarsa yangi qator yaratiladi — eskisini admin panelda rad eting.
+- **Kunlik challenge:** trivia savollari qo‘lda yozilganlardan olinadi. Bugungi challenge’dagi savol o‘chirilsa yoki rad etilsa (shu jumladan `--reset`), o‘sha kunning challenge’i ishlamaydi — bu avvaldan shunday.
+- **Openinglar:** `ingest:openings` standart limiti 30 (`--limit`, maksimum 60). Tayyor openinglardan ko‘p raund tanlab bo‘lmaydi.
+- **Testlar:** unit 136, e2e 23 (CI faqat lint, typecheck va unit testlarni ishga tushiradi).

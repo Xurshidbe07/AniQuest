@@ -8,8 +8,8 @@
  * ffmpeg orqali har bir anime uchun noyob sintetik demo-parcha yaratiladi.
  * Bu — lokal/dev fallback; productionda API tiklangach `--force` bilan qayta yugurtiriladi.
  *
- *   npm run ingest:openings                 — 20 ta anime (auto: AnimeThemes → sintetik)
- *   npm run ingest:openings -- --limit 30   — 30 ta
+ *   npm run ingest:openings                 — 30 ta anime (auto: AnimeThemes → sintetik)
+ *   npm run ingest:openings -- --limit 50   — 50 ta
  *   npm run ingest:openings -- --source local --force
  */
 import "dotenv/config";
@@ -36,7 +36,7 @@ function argValue(name: string): string | undefined {
 }
 const FLAGS = new Set(process.argv.filter((arg) => arg.startsWith("--")));
 const FORCE = FLAGS.has("--force");
-const LIMIT = Math.min(60, Math.max(1, Number.parseInt(argValue("--limit") ?? "20", 10) || 20));
+const LIMIT = Math.min(60, Math.max(1, Number.parseInt(argValue("--limit") ?? "30", 10) || 30));
 const SOURCE = (argValue("--source") ?? "auto").toLowerCase();
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID?.trim() ?? "";

@@ -223,7 +223,12 @@
       "animeClear": "Clear anime selection",
       "animeChecking": "Checking available questions...",
       "animeAvailable": "{count} questions available",
-      "animeNotEnough": "Not enough questions for this anime (at least 5 needed).",
+      "animeNotEnough": "Not enough questions for this anime (at least 10 needed).",
+      "animeAvailableLore": "{count} questions available, {lore} of them about the story",
+      "franchiseQuizzes": "Ready-made story quizzes:",
+      "franchiseMore": "{count} more",
+      "franchiseLess": "Show fewer",
+      "openingsNotEnough": "There aren’t enough openings for this many rounds yet.",
       "animeInfoError": "Could not check the question count. You can still try."
     },
     "game": {

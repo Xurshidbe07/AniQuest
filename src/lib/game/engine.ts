@@ -40,6 +40,7 @@ import {
   buildCharacterRound,
   buildOpeningRound,
   buildTriviaRound,
+  animeQuestionWhere,
   prepareRegularRound,
   type DbClient,
   type RoundCreateData,
@@ -306,7 +307,11 @@ export async function createGame(
     if (!anime) throw new GameError("notFound", 404);
     animeTitle = anime.titleEnglish || anime.titleRomaji;
     const available = await prisma.question.count({
-      where: { status: "approved", locale: input.locale, animeId },
+      where: {
+        status: "approved",
+        locale: input.locale,
+        ...(await animeQuestionWhere(prisma, animeId)),
+      },
     });
     if (available < input.rounds) {
       throw new GameError("notEnoughQuestions", 409);

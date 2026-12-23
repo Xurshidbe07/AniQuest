@@ -34,7 +34,7 @@ Har bir bosqich yakunida yangilanadi.
 - **Auth.js v5 (beta)** + `@auth/prisma-adapter`, JWT session strategiyasi.
 - **Google/Discord** faqat mos env credentiallar mavjud bo‘lsa yoqiladi (`src/lib/auth/providers.ts`). Hozircha credential yo‘q, shuning uchun UI’da ular ko‘rinmaydi.
 - **Demo login** (`ENABLE_DEMO_LOGIN=true`) faqat dev/demo uchun: email + ism bilan kiradi. OAuth akkauntni (`accounts.length > 0`) demo login egallab ololmaydi.
-- **Admin:** `ADMIN_EMAILS` ro‘yxatidagi emaillar `ADMIN` roliga ega bo‘ladi (`admin@animequiz.uz`).
+- **Admin:** `ADMIN_EMAILS` ro‘yxatidagi emaillar `ADMIN` roliga ega bo‘ladi (`admin@aniquestuz.com`).
 - `getCurrentUser()` har so‘rovda rolni DB’dan qayta o‘qiydi (JWT’dagi eski rolga ishonilmaydi).
 - **Mehmon natijalari:** `localStorage` (`animequiz:guestSessions`, `animequiz:guestResults`). Login qilingach `/api/me/claim` faqat **tugallangan**, `userId=null` va `mode != daily` sessiyalarni hisobga oladi (daily challenge qayta o‘ynash mumkin emas).
 
@@ -84,7 +84,7 @@ Har bir bosqich yakunida yangilanadi.
 
 - **Sahifa:** `/[locale]/play/character` — server component sarlavha + `<CharacterPlay />` klienti.
 - **Bosqichlar:** `setup` → `playing` → `results` bitta klient komponentda; natijadan keyin "Yana o‘ynash" setupga qaytaradi.
-- **Setup:** qiyinlik 1–5 (koeffitsient bilan), raundlar 5/10/15, `POST /api/games` (`mode: "character"`), Zod xatolari `errors.<code >` orqali tarjima qilinadi.
+- **Setup:** qiyinlik 1–5 (koeffitsient bilan), raundlar 10/15/20, `POST /api/games` (`mode: "character"`), Zod xatolari `errors.<code >` orqali tarjima qilinadi.
 - **O‘yin ekrani:** imzolangan rasm (blur/zoom bosqichi yorlig‘i bilan), taymer (`RoundTimer`), autocomplete (`AutocompleteInput`, `/api/search/characters`), yordam tugmasi va chiplar, noto‘g‘ri urinishda sariq banner + rasm yangilanishi, raund tugagach natija kartasi (to‘g‘ri javob, anime nomi, ball) va "Keyingi raund"/"Yakunlash".
 - **Taymer:** `servedAt` bo‘yicha soat farqi kompensatsiya qilinadi (mijoz soati noto‘g‘ri bo‘lsa ham); vaqt tugaganda bo‘sh javob yuboriladi, server `timedOut` deb belgilaydi. Tarmoq xatosi bo‘lsa foydalanuvchi qayta yuborishi mumkin — baribir server vaqtni tekshiradi.
 - **Klaviatura:** Enter — javob yuborish; natija ekranida Enter — keyingi raund/yakunlash (focus tugmada bo‘lsa native click, aks holda global `keydown`).
@@ -101,8 +101,8 @@ Har bir bosqich yakunida yangilanadi.
 
 ### 6.1 Savollar banki
 - **Generatsiya:** `scripts/generate-questions.ts` (`npm run questions:generate [-- --force]`) — 1000 anime metadata’sidan shablon asosida savollar yasaydi. Har bir savol 4 variantli, bitta to‘g‘ri javob, izohli; `status: "draft"` emas, **bevosita `approved`** (kontent qo‘lda ko‘rib chiqilgan deb hisoblanadi, admin panelda tahrirlash/o‘chirish mumkin).
-- **Hajm:** **1137 savol** — 379 tadan `uz` / `ru` / `en`. Har bir tilda bir xil mavzu qamrovi; `dedupeKey` bo‘yicha idempotent (`--force` bo‘lmasa mavjud savollar qayta yaratilmaydi; `--force` mavjudlarini yangilaydi, status saqlanadi).
-- **Shablonlar:** `src/lib/questions/templates.ts` — janr, chiqish yili, rejissyor/studia, asosiy qahramon, opening/ending, manba (manga/light novel/original) kabi turlar; har bir shablon deterministik variant generatsiyasi va izoh beradi. Unit testlar: `tests/unit/trivia-templates.test.ts`.
+- **Hajm (dastlabki holat; hozirgisi — §12):** **1137 savol** — 379 tadan `uz` / `ru` / `en`. Har bir tilda bir xil mavzu qamrovi; `dedupeKey` bo‘yicha idempotent (`--force` bo‘lmasa mavjud savollar qayta yaratilmaydi; `--force` mavjudlarini yangilaydi, status saqlanadi).
+- **Shablonlar:** `src/lib/trivia/templates.ts` — janr, chiqish yili, rejissyor/studia, asosiy qahramon, opening/ending, manba (manga/light novel/original) kabi turlar; har bir shablon deterministik variant generatsiyasi va izoh beradi. Unit testlar: `tests/unit/trivia-templates.test.ts`.
 - **Nima uchun alohida `uz`/`ru`/`en` qatorlari:** savol matni va variantlari tilda farq qiladi; `Question.locale` bo‘yicha tanlanadi. Daily challenge `picksByLocale` orqali trivia savollarini tilga moslaydi (character/opening hamma tilda bir xil).
 
 ### 6.2 Admin API
@@ -192,6 +192,17 @@ Har bir bosqich yakunida yangilanadi.
 - **CI:** `.github/workflows/ci.yml` — lint, typecheck, unit testlar (Prisma generate bilan).
 - **Sentry/Plausible/PostHog:** env o‘rnatilganda avtomatik yoqiladi (yuqoriga qarang); o‘rnatilmasa ilova ishlashiga ta’sir qilmaydi.
 - **Production smoke:** `npm run build` → `npm run start` → to‘liq o‘yin sikli (character/trivia/opening/daily), cron chaqiruvi (`POST /api/cron/daily` `Authorization: Bearer $CRON_SECRET`), leaderboard.
+
+---
+
+## 12. Savollar sifati va raundlar (2026-12-22)
+
+- **Original savollar:** syujet savollari noldan yozilgan (`src/lib/trivia/lore/`). Tayyor viktorina saytlari (masalan, animequiz.net) o‘z savollariga egalik huquqini e’lon qiladi, shuning uchun ularning matni ko‘chirilmagan.
+- **Format:** `[qiyinlik, uz, ru, en, [variantlar]]`, birinchi variant to‘g‘ri (o‘yinda aralashtiriladi). Variant: `"Nom"`, `"latin|ru"` yoki `"uz|ru|en"`. `dedupeKey = lore:<franshiza>:<sha1(en)>:<til>`, `source: curated`, `category: plot`.
+- **Franshizalar:** `franchises.ts` 36 ta mashhur franshizani DB’dagi fasl va film nomlari bilan bog‘laydi — bitta animeni tanlash butun franshiza bo‘yicha savol beradi. Anime tanlanganda «qaysi animedan?» turidagi savollar (`gen:character-anime`, `music`) chiqarilmaydi — javobi o‘sha animening o‘zi.
+- **Generator sifati:** javobi o‘zidan ko‘rinib turadigan (to‘g‘ri variant shu franshizadan yoki qahramon anime bilan nomdosh) va ikki to‘g‘ri javobli (noto‘g‘ri variant shu qahramonning boshqa faslidan) savollar yaratilmaydi.
+- **Tanlov tartibi:** qo‘lda yozilgan savollar (`dedupeKey` `gen:` bilan boshlanmaydi) generatornikidan oldin; ichida — tanlangan qiyinlikka yaqinlik va shablon takrorlanmasligi. Shu sabab aralash rejimda ham avval syujet savollari chiqadi. Kunlik challenge ham shu savollardan tanlaydi.
+- **Raundlar:** 10/15/20 (`ALLOWED_ROUNDS`); kunlik challenge 5 raundligicha qoladi. Har bir anime kamida 10 savolga yetishi uchun savoli yetmaydigan film va OVA’larga bitta qo‘shimcha «keyinroq chiqqan» (yoki «kamroq qismli») savoli yaratiladi.
 
 ---
 
