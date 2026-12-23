@@ -85,7 +85,7 @@ test.describe("Kunlik challenge", () => {
     // OG kartochka yuklandi
     await page.waitForFunction(
       () => {
-        const img = document.querySelector('img[alt^="Anime Quiz kunlik challenge natijasi"]');
+        const img = document.querySelector('img[alt^="AniQuest kunlik challenge natijasi"]');
         return Boolean(img && img.complete && img.naturalWidth > 0);
       },
       null,
@@ -98,7 +98,7 @@ test.describe("Kunlik challenge", () => {
       timeout: 15_000,
     });
     const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
-    expect(clip).toContain("Anime Quiz");
+    expect(clip).toContain("AniQuest");
     expect(clip).toContain("Streak:");
 
     // API: bugungi holat

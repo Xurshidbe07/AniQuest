@@ -12,11 +12,11 @@ export async function SiteFooter() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 md:grid-cols-12 lg:px-8">
         <div className="col-span-2 md:col-span-5">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-pink via-brand-violet to-brand-violet text-white">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white">
               <Sparkles className="size-5" />
             </span>
             <span className="font-display text-xl font-bold">
-              Anime<span className="text-gradient">Quiz</span>
+              Ani<span className="text-gradient">Quest</span>
             </span>
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">

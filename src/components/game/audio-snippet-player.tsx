@@ -118,7 +118,7 @@ export function AudioSnippetPlayer({
   const percent = Math.min(100, Math.max(0, (current / limit) * 100));
 
   return (
-    <div className="rounded-2xl border border-brand-cyan/25 bg-gradient-to-br from-brand-cyan/10 via-card to-brand-violet/10 p-4">
+    <div className="rounded-2xl border border-brand-teal/25 bg-gradient-to-br from-brand-teal/10 via-card to-brand-crimson/8 p-4">
       <audio
         ref={audioRef}
         src={src}
@@ -137,7 +137,7 @@ export function AudioSnippetPlayer({
           disabled={disabled || failed}
           aria-label={playing ? t("pause") : t("play")}
           className={cn(
-            "relative flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-cyan to-brand-violet text-white shadow-lg shadow-brand-cyan/25 transition-transform outline-none hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none disabled:opacity-50",
+            "relative flex size-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-teal-deep to-brand-crimson-deep text-white shadow-lg shadow-brand-teal/25 transition-transform outline-none hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95 disabled:pointer-events-none disabled:opacity-50",
             playing && "animate-pulse",
           )}
         >
@@ -162,7 +162,7 @@ export function AudioSnippetPlayer({
             className="mt-2 h-2 overflow-hidden rounded-full bg-secondary"
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-brand-cyan via-brand-violet to-brand-pink transition-[width] duration-150"
+              className="h-full rounded-full bg-gradient-to-r from-brand-teal-deep to-brand-crimson-deep transition-[width] duration-150"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -172,7 +172,7 @@ export function AudioSnippetPlayer({
                 <span
                   key={index}
                   className={cn(
-                    "w-1 rounded-full bg-brand-cyan/70",
+                    "w-1 rounded-full bg-brand-teal/70",
                     playing ? "animate-equalizer" : "h-1",
                   )}
                   style={playing ? { animationDelay: `${index * 90}ms` } : undefined}

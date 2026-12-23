@@ -10,7 +10,7 @@ export default function RootNotFound() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 48%, #831843 100%)",
+          background: "linear-gradient(135deg, #0b1117 0%, #0f4c4c 52%, #7f1d1d 100%)",
           color: "#ffffff",
           fontFamily: "Arial, Helvetica, sans-serif",
         }}
@@ -26,7 +26,7 @@ export default function RootNotFound() {
                 display: "inline-block",
                 padding: "12px 22px",
                 borderRadius: 12,
-                background: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+                background: "linear-gradient(135deg, #dc2626, #0f766e)",
                 color: "#ffffff",
                 fontWeight: 700,
                 textDecoration: "none",

@@ -18,7 +18,7 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive/15 text-red-700 dark:text-red-300",
         brand:
-          "border-brand-pink/25 bg-brand-pink/10 text-brand-pink dark:text-brand-pink",
+          "border-brand-crimson/30 bg-brand-crimson/10 text-brand-crimson dark:text-brand-crimson",
         muted: "border-transparent bg-muted text-muted-foreground",
       },
     },

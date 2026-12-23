@@ -152,19 +152,19 @@ export function GameSetup({
   }
 
   return (
-    <section className="mx-auto w-full max-w-2xl px-4 pt-6 pb-14 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-2xl px-4 pt-4 pb-12 sm:px-6 sm:pt-5 lg:px-8">
       <Card className="ring-gradient card-glow overflow-hidden">
-        <CardHeader className="px-5 pt-6 sm:px-8 sm:pt-8">
-          <div className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-pink to-brand-violet text-white shadow-lg shadow-brand-pink/25">
-            <Gauge className="size-6" />
+        <CardHeader className="px-5 pt-5 pb-3 sm:px-7 sm:pt-6">
+          <div className="mb-1.5 flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white shadow-lg shadow-brand-crimson/20">
+            <Gauge className="size-5" />
           </div>
-          <CardTitle className="text-2xl sm:text-3xl">{t("title")}</CardTitle>
+          <CardTitle className="text-xl sm:text-2xl">{t("title")}</CardTitle>
           <CardDescription className="pretty mt-1 text-sm leading-relaxed">
             {t("subtitle")}
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="space-y-6 px-5 pb-7 sm:px-8 sm:pb-8">
+        <CardContent className="space-y-4 px-5 pb-5 sm:px-7 sm:pb-6">
           {/* Anime tanlash (faqat trivia) */}
           {animePicker ? (
             <fieldset>
@@ -245,14 +245,14 @@ export function GameSetup({
                     className={cn(
                       "flex flex-col items-center gap-0.5 rounded-2xl border px-1 py-3 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60",
                       active
-                        ? "border-brand-pink bg-brand-pink/10 shadow-lg shadow-brand-pink/10"
-                        : "border-border bg-background/60 hover:border-brand-pink/40 hover:bg-muted",
+                        ? "border-brand-crimson bg-brand-crimson/10 shadow-lg shadow-brand-crimson/10"
+                        : "border-border bg-background/60 hover:border-brand-crimson/40 hover:bg-muted",
                     )}
                   >
                     <span
                       className={cn(
                         "font-display text-2xl leading-none font-bold",
-                        active ? "text-brand-pink" : "text-foreground",
+                        active ? "text-brand-crimson" : "text-foreground",
                       )}
                     >
                       {level}
@@ -284,8 +284,8 @@ export function GameSetup({
                     className={cn(
                       "rounded-2xl border px-3 py-3.5 text-sm font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45",
                       active && !unavailable
-                        ? "border-brand-violet bg-brand-violet/10 text-brand-violet shadow-lg shadow-brand-violet/10 dark:text-brand-cyan"
-                        : "border-border bg-background/60 hover:border-brand-violet/40 hover:bg-muted",
+                        ? "border-brand-teal bg-brand-teal/10 text-brand-teal shadow-lg shadow-brand-teal/10"
+                        : "border-border bg-background/60 hover:border-brand-teal/40 hover:bg-muted",
                     )}
                   >
                     {t("roundsCount", { count })}
@@ -296,28 +296,28 @@ export function GameSetup({
           </fieldset>
 
           {/* Qoidalar eslatmasi */}
-          <div className="space-y-2.5 rounded-2xl border border-border bg-surface/70 p-4 text-xs leading-relaxed text-muted-foreground">
+          <div className="space-y-2 rounded-2xl border border-border bg-surface/70 p-3.5 text-xs leading-relaxed text-muted-foreground">
             <p className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 size-4 shrink-0 text-brand-pink" />
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-brand-crimson" />
               <span>{t("scoring", { multiplier: difficultyMultiplier(difficulty) })}</span>
             </p>
             <p className="flex items-start gap-2">
-              <Clock className="mt-0.5 size-4 shrink-0 text-brand-cyan" />
+              <Clock className="mt-0.5 size-4 shrink-0 text-brand-teal" />
               <span>{t("timer", { seconds: timeLimitSec })}</span>
             </p>
           </div>
 
           {/* Mehmon / a'zo eslatmasi */}
-          <p className="flex items-start gap-2 rounded-2xl border border-dashed border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+          <p className="flex items-start gap-2 rounded-2xl border border-dashed border-border px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
             {loggedIn ? (
               <UserRound className="mt-0.5 size-4 shrink-0 text-emerald-500" />
             ) : (
-              <LogIn className="mt-0.5 size-4 shrink-0 text-brand-violet" />
+              <LogIn className="mt-0.5 size-4 shrink-0 text-brand-teal" />
             )}
             <span>
               {loggedIn ? t("memberNote") : t("guestNote")}{" "}
               {!loggedIn ? (
-                <Link href="/login" className="font-semibold text-brand-pink hover:underline">
+                <Link href="/login" className="font-semibold text-brand-crimson hover:underline">
                   {tNav("login")}
                 </Link>
               ) : null}

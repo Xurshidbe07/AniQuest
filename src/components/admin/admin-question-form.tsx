@@ -271,7 +271,7 @@ export function AdminQuestionForm({
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="space-y-5">
       {editing ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-brand-violet/30 bg-brand-violet/10 px-4 py-2.5 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-brand-teal/30 bg-brand-teal/10 px-4 py-2.5 text-sm">
           <span className="font-semibold">{t("edit")}</span>
           <Button type="button" variant="ghost" size="sm" onClick={onCancelEdit}>
             {t("cancelEdit")}

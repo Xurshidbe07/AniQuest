@@ -83,9 +83,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
   }));
 
   const statCards = [
-    { label: t("gamesPlayed"), value: stats.totalGames, icon: Gamepad2, color: "text-brand-pink" },
+    { label: t("gamesPlayed"), value: stats.totalGames, icon: Gamepad2, color: "text-brand-crimson" },
     { label: t("correctAnswers"), value: stats.correctAnswers, icon: Target, color: "text-emerald-500" },
-    { label: t("accuracy"), value: `${stats.accuracy}%`, icon: Sparkles, color: "text-brand-violet" },
+    { label: t("accuracy"), value: `${stats.accuracy}%`, icon: Sparkles, color: "text-brand-teal" },
     { label: t("highScoreLabel"), value: stats.highScore, icon: Trophy, color: "text-brand-amber" },
   ];
 
@@ -106,7 +106,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <Avatar className="size-20 rounded-2xl shadow-lg">
               {user.image ? <AvatarImage src={user.image} alt={displayName} /> : null}
-              <AvatarFallback className="rounded-2xl bg-gradient-to-br from-brand-pink to-brand-violet text-2xl font-bold text-white">
+              <AvatarFallback className="rounded-2xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-2xl font-bold text-white">
                 {initials || "AQ"}
               </AvatarFallback>
             </Avatar>
@@ -146,21 +146,21 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.2fr_2fr]">
-        <Card className="relative overflow-hidden bg-gradient-to-br from-brand-violet/12 via-card to-brand-pink/12">
+        <Card className="relative overflow-hidden bg-gradient-to-br from-brand-teal/10 via-card to-brand-crimson/10">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("level")}</p>
                 <p className="font-display mt-1 text-5xl font-bold">{stats.level}</p>
               </div>
-              <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-amber to-orange-500 text-white shadow-lg">
+              <span className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-amber to-amber-600 text-white shadow-lg">
                 <Trophy className="size-7" />
               </span>
             </div>
             <Progress
               value={levelProgressPercent(stats.xp)}
               className="mt-6 h-2.5"
-              indicatorClassName="bg-gradient-to-r from-brand-pink to-brand-violet"
+              indicatorClassName="bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep"
               aria-label={t("xp")}
             />
             <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -171,14 +171,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
             </div>
             <div className="mt-5 grid grid-cols-2 gap-3">
               <div className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
-                <Flame className="size-5 shrink-0 text-orange-500" />
+                <Flame className="size-5 shrink-0 text-brand-amber" />
                 <div>
                   <p className="text-[11px] text-muted-foreground">{t("currentStreak")}</p>
                   <p className="text-sm font-bold">{t("days", { count: stats.currentStreak })}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-background/60 p-3">
-                <CalendarCheck className="size-5 shrink-0 text-brand-cyan" />
+                <CalendarCheck className="size-5 shrink-0 text-brand-teal" />
                 <div>
                   <p className="text-[11px] text-muted-foreground">{t("bestStreak")}</p>
                   <p className="text-sm font-bold">{t("days", { count: stats.bestStreak })}</p>
@@ -208,15 +208,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
           <Card className="col-span-2 bg-card/80">
             <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-sm sm:p-5">
               <span className="flex items-center gap-2">
-                <UserRound className="size-4 text-brand-pink" />
+                <UserRound className="size-4 text-brand-crimson" />
                 {t("modes.character")}: <strong>{stats.characterCorrect}</strong>
               </span>
               <span className="flex items-center gap-2">
-                <Sparkles className="size-4 text-brand-violet" />
+                <Sparkles className="size-4 text-brand-teal" />
                 {t("modes.trivia")}: <strong>{stats.triviaCorrect}</strong>
               </span>
-              <span className="hidden items-center gap-2 sm:flex">
-                <Trophy className="size-4 text-brand-cyan" />
+              <span className="flex items-center gap-2">
+                <Trophy className="size-4 text-brand-teal" />
                 {t("modes.opening")}: <strong>{stats.openingCorrect}</strong>
               </span>
             </CardContent>

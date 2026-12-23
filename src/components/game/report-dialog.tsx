@@ -119,7 +119,7 @@ export function ReportButton({
           <>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Flag className="size-4 text-brand-pink" /> {t("title")}
+                <Flag className="size-4 text-brand-crimson" /> {t("title")}
               </DialogTitle>
               <DialogDescription>{t("description")}</DialogDescription>
             </DialogHeader>
@@ -141,7 +141,7 @@ export function ReportButton({
                         className={cn(
                           "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
                           active
-                            ? "border-brand-pink bg-brand-pink/10 font-semibold"
+                            ? "border-brand-crimson bg-brand-crimson/10 font-semibold"
                             : "border-border bg-background/60 hover:bg-muted",
                         )}
                       >
@@ -149,10 +149,10 @@ export function ReportButton({
                           aria-hidden
                           className={cn(
                             "flex size-4 shrink-0 items-center justify-center rounded-full border",
-                            active ? "border-brand-pink" : "border-muted-foreground/50",
+                            active ? "border-brand-crimson" : "border-muted-foreground/50",
                           )}
                         >
-                          {active ? <span className="size-2 rounded-full bg-brand-pink" /> : null}
+                          {active ? <span className="size-2 rounded-full bg-brand-crimson" /> : null}
                         </span>
                         {t(`reasons.${item}`)}
                       </button>

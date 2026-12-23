@@ -71,7 +71,7 @@ export function RoundTimer({
             urgent
               ? "animate-pulse bg-destructive/15 text-destructive"
               : warning
-                ? "bg-brand-amber/15 text-orange-600 dark:text-brand-amber"
+                ? "bg-brand-amber/15 text-amber-700 dark:text-brand-amber"
                 : "bg-muted text-foreground",
           )}
         >
@@ -92,8 +92,8 @@ export function RoundTimer({
             urgent
               ? "bg-destructive"
               : warning
-                ? "bg-gradient-to-r from-brand-amber to-orange-500"
-                : "bg-gradient-to-r from-brand-cyan via-brand-violet to-brand-pink",
+                ? "bg-brand-amber"
+                : "bg-gradient-to-r from-brand-teal-deep to-brand-crimson-deep",
           )}
           style={{ width: `${percent}%` }}
         />

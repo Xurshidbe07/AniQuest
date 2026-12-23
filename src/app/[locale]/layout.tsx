@@ -43,18 +43,18 @@ export async function generateMetadata({
     metadataBase: new URL(appUrl),
     title: {
       default: t("title"),
-      template: "%s · Anime Quiz",
+      template: "%s · AniQuest",
     },
     description: t("description"),
-    applicationName: "Anime Quiz",
-    keywords: ["anime quiz", "anime viktorina", "anime trivia", "anime test", "Anime Quiz"],
+    applicationName: "AniQuest",
+    keywords: ["AniQuest", "anime quiz", "anime viktorina", "anime trivia", "anime test"],
     openGraph: {
       type: "website",
-      siteName: "Anime Quiz",
+      siteName: "AniQuest",
       title: t("title"),
       description: t("description"),
       locale: locale === "uz" ? "uz_UZ" : locale === "ru" ? "ru_RU" : "en_US",
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Anime Quiz" }],
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "AniQuest" }],
     },
     twitter: {
       card: "summary_large_image",

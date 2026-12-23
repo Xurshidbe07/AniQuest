@@ -355,7 +355,7 @@ export function AdminDashboard() {
         <StatCard
           label={t("stats.pending")}
           value={stats.draft}
-          icon={<Clock className="size-5 text-brand-amber" />}
+          icon={<Clock className="size-5 text-brand-teal" />}
         />
         <StatCard
           label={t("stats.approved")}
@@ -365,7 +365,7 @@ export function AdminDashboard() {
         <StatCard
           label={t("stats.draft")}
           value={stats.draft}
-          icon={<FileQuestion className="size-5 text-brand-violet" />}
+          icon={<FileQuestion className="size-5 text-brand-teal" />}
         />
         <StatCard
           label={t("stats.rejected")}
@@ -375,7 +375,7 @@ export function AdminDashboard() {
         <StatCard
           label={t("stats.reports")}
           value={stats.openReports}
-          icon={<Flag className="size-5 text-brand-pink" />}
+          icon={<Flag className="size-5 text-brand-crimson" />}
         />
       </div>
 
@@ -384,7 +384,7 @@ export function AdminDashboard() {
           <TabsTrigger value="pending" data-testid="admin-tab-pending">
             <Clock className="size-3.5" /> {t("tabs.pending")}
             {stats.draft > 0 ? (
-              <span className="ml-0.5 rounded-full bg-brand-amber/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-amber dark:text-amber-300">
+              <span className="ml-0.5 rounded-full bg-brand-teal/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-teal">
                 {stats.draft}
               </span>
             ) : null}
@@ -398,7 +398,7 @@ export function AdminDashboard() {
           <TabsTrigger value="reports" data-testid="admin-tab-reports">
             <Flag className="size-3.5" /> {t("tabs.reports")}
             {reportCounts.open > 0 ? (
-              <span className="ml-0.5 rounded-full bg-brand-pink/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-pink">
+              <span className="ml-0.5 rounded-full bg-brand-crimson/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-crimson">
                 {reportCounts.open}
               </span>
             ) : null}
@@ -765,7 +765,7 @@ function QuestionCard({
   onDelete: () => void;
 }) {
   return (
-    <Card className="bg-card/85 transition-colors hover:border-brand-violet/35">
+    <Card className="bg-card/85 transition-colors hover:border-brand-teal/35">
       <CardContent className="space-y-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant={STATUS_BADGE[question.status]}>{labels.status}</Badge>

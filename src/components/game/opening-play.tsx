@@ -334,7 +334,7 @@ export function OpeningPlay({ loggedIn }: { loggedIn: boolean }) {
         className="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-brand-pink via-brand-violet to-brand-cyan transition-[width] duration-500"
+          className="h-full rounded-full bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep transition-[width] duration-500"
           style={{ width: `${Math.min(100, (round.roundNo / session.totalRounds) * 100)}%` }}
         />
       </div>
@@ -355,7 +355,7 @@ export function OpeningPlay({ loggedIn }: { loggedIn: boolean }) {
         <div className="relative space-y-4 rounded-[calc(1.5rem-1.5px)] bg-card/95 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="secondary" className="gap-1.5 font-medium">
-              <Music className="size-3.5 text-brand-cyan" /> {tOpening("title")}
+              <Music className="size-3.5 text-brand-teal" /> {tOpening("title")}
             </Badge>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span>{tOpening("stageProgress", { current: stageNo + 1, total: round.maxStageNo + 1 })}</span>
@@ -372,7 +372,7 @@ export function OpeningPlay({ loggedIn }: { loggedIn: boolean }) {
                 className={cn(
                   "h-1.5 flex-1 rounded-full transition-colors",
                   index <= stageNo
-                    ? "bg-gradient-to-r from-brand-cyan to-brand-violet"
+                    ? "bg-gradient-to-r from-brand-teal-deep to-brand-crimson-deep"
                     : "bg-secondary",
                 )}
               />

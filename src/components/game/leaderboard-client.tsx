@@ -81,7 +81,7 @@ function Avatar({
     <span
       aria-hidden
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-pink via-brand-violet to-brand-cyan font-display font-bold text-white",
+        "flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep font-display font-bold text-white",
         dimension,
       )}
     >
@@ -178,7 +178,7 @@ export function LeaderboardClient({
                 className={cn(
                   "flex-1 rounded-xl px-4 py-2 text-sm font-semibold transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-none",
                   active
-                    ? "bg-gradient-to-r from-brand-pink to-brand-violet text-white shadow-md shadow-brand-pink/20"
+                    ? "bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep text-white shadow-md shadow-brand-crimson/20"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
@@ -227,7 +227,7 @@ export function LeaderboardClient({
         </div>
       ) : items.length === 0 ? (
         <div className="space-y-4 rounded-3xl border border-dashed border-border bg-card/70 px-5 py-12 text-center">
-          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-violet/10 text-brand-violet dark:text-brand-cyan">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-brand-teal/10 text-brand-teal">
             <Trophy className="size-7" />
           </span>
           <p className="pretty mx-auto max-w-md text-sm text-muted-foreground">{t("empty")}</p>
@@ -262,7 +262,7 @@ export function LeaderboardClient({
                     "relative flex flex-col items-center gap-2 rounded-3xl border border-border bg-gradient-to-b p-4 text-center shadow-sm",
                     style.bg,
                     style.height,
-                    item.isMe && "border-brand-pink/60",
+                    item.isMe && "border-brand-crimson/60",
                   )}
                 >
                   <span
@@ -287,7 +287,7 @@ export function LeaderboardClient({
                     <p className="truncate font-display text-sm font-bold">
                       {item.name}
                       {item.isMe ? (
-                        <span className="ml-1.5 rounded-full bg-brand-pink/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-pink">
+                        <span className="ml-1.5 rounded-full bg-brand-crimson/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-crimson">
                           {t("you")}
                         </span>
                       ) : null}
@@ -321,8 +321,8 @@ export function LeaderboardClient({
                   <li
                     key={item.userId}
                     className={cn(
-                      "grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border/50 px-4 py-3 last:border-b-0 sm:grid-cols-[56px_minmax(0,1fr)_110px_120px]",
-                      item.isMe && "bg-brand-pink/5",
+                      "grid grid-cols-[36px_minmax(0,1fr)] items-center gap-3 border-b border-border/50 px-4 py-3 last:border-b-0 sm:grid-cols-[56px_minmax(0,1fr)_110px_120px]",
+                      item.isMe && "bg-brand-crimson/5",
                     )}
                   >
                     <span className="font-display text-base font-bold text-muted-foreground tabular-nums">
@@ -334,19 +334,19 @@ export function LeaderboardClient({
                         <p className="truncate text-sm font-semibold">
                           {item.name}
                           {item.isMe ? (
-                            <span className="ml-1.5 rounded-full bg-brand-pink/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-pink">
+                            <span className="ml-1.5 rounded-full bg-brand-crimson/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand-crimson">
                               {t("you")}
                             </span>
                           ) : null}
                         </p>
                         <p className="flex items-center gap-1 text-[11px] text-muted-foreground sm:hidden">
-                          <Zap className="size-3 text-brand-amber" /> {tCommon("level")} {item.level} ·{" "}
+                          <Zap className="size-3 text-brand-teal" /> {tCommon("level")} {item.level} ·{" "}
                           {numberFormat.format(item.score)} {t("pointsSuffix")}
                         </p>
                       </div>
                     </div>
                     <span className="hidden items-center justify-end gap-1 text-sm text-muted-foreground sm:inline-flex">
-                      <Zap className="size-3.5 text-brand-amber" /> {item.level}
+                      <Zap className="size-3.5 text-brand-teal" /> {item.level}
                     </span>
                     <span className="hidden text-right font-display text-sm font-bold tabular-nums sm:block">
                       {numberFormat.format(item.score)}
@@ -361,8 +361,8 @@ export function LeaderboardClient({
 
       {/* O‘z o‘rningiz */}
       {loggedIn && data.me && !meInList ? (
-        <div className="sticky bottom-3 z-10 flex items-center gap-3 rounded-2xl border border-brand-pink/40 bg-card/95 px-4 py-3 shadow-xl shadow-black/10 backdrop-blur">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-pink to-brand-violet font-display text-sm font-extrabold text-white">
+        <div className="sticky bottom-3 z-10 flex items-center gap-3 rounded-2xl border border-brand-crimson/40 bg-card/95 px-4 py-3 shadow-xl shadow-black/10 backdrop-blur">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep font-display text-sm font-extrabold text-white">
             #{data.me.rank}
           </span>
           <div className="min-w-0 flex-1">
@@ -383,7 +383,7 @@ export function LeaderboardClient({
       {loggedIn && !data.me && items.length > 0 ? (
         <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-dashed border-border bg-surface/60 px-4 py-3 text-center text-sm text-muted-foreground sm:flex-row sm:text-left">
           <span className="inline-flex items-center gap-2">
-            <Flame className="size-4 text-orange-500" /> {t("notRanked")}
+            <Flame className="size-4 text-brand-amber" /> {t("notRanked")}
           </span>
           <Button asChild variant="gradient" size="sm">
             <Link href="/play/character">

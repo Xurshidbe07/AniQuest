@@ -11,7 +11,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-[0.98]",
         gradient:
-          "bg-gradient-to-r from-brand-pink via-brand-violet to-brand-violet text-white shadow-lg shadow-brand-pink/20 hover:brightness-110 active:scale-[0.98]",
+          "bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep text-white shadow-lg shadow-brand-crimson/20 hover:brightness-110 active:scale-[0.98]",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:

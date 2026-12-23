@@ -56,10 +56,10 @@ export function GuestProfile() {
 
   // Hero karta localStorage'ga bog‘liq emas — SSR dan darhol chiqadi (LCP tez bo‘lishi uchun).
   const hero = (
-    <Card className="overflow-hidden border-brand-violet/25 bg-gradient-to-br from-brand-violet/12 via-card to-brand-pink/12">
+    <Card className="overflow-hidden border-brand-teal/25 bg-gradient-to-br from-brand-teal/10 via-card to-brand-crimson/10">
       <CardContent className="flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-4">
-          <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-violet to-brand-pink text-white shadow-lg">
+          <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white shadow-lg">
             <UserRound className="size-8" />
           </span>
           <div>
@@ -116,9 +116,9 @@ export function GuestProfile() {
   const { stats, achievements, games } = state;
   const xpToNext = xpToNextLevel(stats.xp);
   const statCards = [
-    { label: t("gamesPlayed"), value: stats.totalGames, icon: Gamepad2, color: "text-brand-pink" },
+    { label: t("gamesPlayed"), value: stats.totalGames, icon: Gamepad2, color: "text-brand-crimson" },
     { label: t("correctAnswers"), value: stats.correctAnswers, icon: Target, color: "text-emerald-500" },
-    { label: t("accuracy"), value: `${stats.accuracy}%`, icon: Sparkles, color: "text-brand-violet" },
+    { label: t("accuracy"), value: `${stats.accuracy}%`, icon: Sparkles, color: "text-brand-teal" },
     { label: t("highScoreLabel"), value: stats.bestScore, icon: Trophy, color: "text-brand-amber" },
   ];
 
@@ -134,14 +134,14 @@ export function GuestProfile() {
                 <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("level")}</p>
                 <p className="font-display mt-1 text-4xl font-bold">{stats.level}</p>
               </div>
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-amber to-orange-500 text-white shadow-lg">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white shadow-lg">
                 <Trophy className="size-6" />
               </span>
             </div>
             <Progress
               value={levelProgressPercent(stats.xp)}
               className="mt-5 h-2.5"
-              indicatorClassName="bg-gradient-to-r from-brand-amber to-orange-500"
+              indicatorClassName="bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep"
               aria-label={t("xp")}
             />
             <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">

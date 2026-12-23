@@ -26,8 +26,8 @@ export default function GlobalError({
           minHeight: "100vh",
           display: "grid",
           placeItems: "center",
-          background: "#0b0713",
-          color: "#f5f3ff",
+          background: "#0b1117",
+          color: "#f1f5f9",
           fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
           padding: "24px",
         }}
@@ -55,7 +55,7 @@ export default function GlobalError({
                 padding: "10px 18px",
                 borderRadius: 12,
                 border: "none",
-                background: "linear-gradient(90deg,#ec4899,#8b5cf6)",
+                background: "linear-gradient(90deg,#dc2626,#0f766e)",
                 color: "#fff",
                 fontWeight: 600,
                 cursor: "pointer",
@@ -70,7 +70,7 @@ export default function GlobalError({
                 padding: "10px 18px",
                 borderRadius: 12,
                 border: "1px solid rgba(255,255,255,0.25)",
-                color: "#f5f3ff",
+                color: "#f1f5f9",
                 textDecoration: "none",
                 fontWeight: 600,
               }}

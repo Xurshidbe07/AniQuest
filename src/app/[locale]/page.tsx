@@ -42,29 +42,29 @@ const MODES: Array<{
     key: "character",
     href: "/play/character",
     icon: UserRoundSearch,
-    accent: "from-brand-pink/20 via-transparent to-transparent",
-    iconBg: "from-brand-pink to-rose-500",
+    accent: "from-brand-crimson/18 via-transparent to-transparent",
+    iconBg: "from-brand-crimson-deep to-red-700",
   },
   {
     key: "trivia",
     href: "/play/trivia",
     icon: ListChecks,
-    accent: "from-brand-violet/20 via-transparent to-transparent",
-    iconBg: "from-brand-violet to-indigo-500",
+    accent: "from-brand-teal/18 via-transparent to-transparent",
+    iconBg: "from-brand-teal-deep to-teal-700",
   },
   {
     key: "opening",
     href: "/play/opening",
     icon: Disc3,
-    accent: "from-brand-cyan/20 via-transparent to-transparent",
-    iconBg: "from-brand-cyan to-sky-500",
+    accent: "from-brand-teal/16 via-transparent to-transparent",
+    iconBg: "from-teal-700 to-brand-teal-deep",
   },
   {
     key: "daily",
     href: "/daily",
     icon: CalendarCheck,
     accent: "from-brand-amber/20 via-transparent to-transparent",
-    iconBg: "from-brand-amber to-orange-500",
+    iconBg: "from-brand-amber to-amber-600",
   },
 ];
 
@@ -100,9 +100,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   ];
 
   const features = [
-    { key: "fair", icon: ShieldCheck, color: "text-emerald-500 bg-emerald-500/10" },
-    { key: "speed", icon: Zap, color: "text-brand-amber bg-brand-amber/10" },
-    { key: "progress", icon: Trophy, color: "text-brand-violet bg-brand-violet/10" },
+    { key: "fair", icon: ShieldCheck, color: "text-emerald-600 bg-emerald-500/10 dark:text-emerald-400" },
+    { key: "speed", icon: Zap, color: "text-brand-crimson bg-brand-crimson/10" },
+    { key: "progress", icon: Trophy, color: "text-brand-teal bg-brand-teal/10" },
   ] as const;
 
   return (
@@ -113,7 +113,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="relative z-10">
             <Badge
               variant="brand"
-              className="animate-pop-in gap-1.5 border-brand-pink/30 bg-brand-pink/10 px-3 py-1 text-xs"
+              className="animate-pop-in gap-1.5 border-brand-crimson/30 bg-brand-crimson/10 px-3 py-1 text-xs"
             >
               <Sparkles className="size-3.5" />
               {t("badge")}
@@ -146,11 +146,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
             <dl className="mt-10 grid max-w-xl grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
               {stats.map((stat) => (
-                <div key={stat.label} className="border-l-2 border-brand-pink/40 pl-3">
-                  <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                <div
+                  key={stat.label}
+                  className="flex flex-col justify-between border-l-2 border-brand-crimson/45 pl-3"
+                >
+                  <dt className="text-[11px] font-medium leading-tight tracking-wide text-muted-foreground uppercase">
                     {stat.label}
                   </dt>
-                  <dd className="font-display mt-0.5 text-2xl font-bold">{stat.value}</dd>
+                  <dd className="font-display mt-1 text-2xl font-bold tabular-nums">
+                    {stat.value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -160,12 +165,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div aria-hidden className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div
               aria-hidden
-              className="absolute -inset-8 -z-10 rounded-[40%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand-violet)_28%,transparent),transparent_78%)]"
+              className="absolute -inset-8 -z-10 rounded-[40%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand-teal)_26%,transparent),transparent_78%)]"
             />
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-sm">
-              <div className="ring-gradient card-glow absolute inset-0 rotate-[-4deg] overflow-hidden rounded-[2rem] bg-card">
-                <div className="absolute inset-0 bg-halftone opacity-30" />
-                <div className="absolute inset-0 bg-gradient-to-br from-brand-pink/15 via-transparent to-brand-cyan/20" />
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-sm pb-8 sm:pb-6">
+              <div className="ring-gradient card-glow absolute inset-x-0 top-0 bottom-8 rotate-[-3deg] overflow-hidden rounded-[2rem] bg-card sm:bottom-6">
+                <div className="absolute inset-0 bg-halftone opacity-25" />
+                <div className="absolute inset-0 bg-gradient-to-br from-brand-crimson/12 via-transparent to-brand-teal/16" />
                 <div className="relative flex h-full flex-col p-5">
                   <div className="flex items-center justify-between">
                     <Badge variant="secondary" className="gap-1 text-[10px]">
@@ -176,14 +181,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     </Badge>
                   </div>
 
-                  <div className="relative mt-5 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(60%_55%_at_50%_45%,color-mix(in_oklab,var(--brand-violet)_55%,#1e1b4b),#0f0d1f_75%)]">
+                  <div className="relative mt-5 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(60%_55%_at_50%_45%,color-mix(in_oklab,var(--brand-teal-deep)_65%,#0b1117),#0b1117_78%)]">
                     <div className="absolute inset-0 bg-dots opacity-25" />
                     <div className="relative flex size-28 items-center justify-center rounded-full border border-white/20 bg-white/10">
                       <span className="font-display text-6xl font-bold text-white/90">?</span>
                     </div>
                     <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-xl bg-black/45 px-3 py-2 text-[11px] text-white/85">
                       <span className="flex items-center gap-1.5">
-                        <Target className="size-3.5 text-brand-cyan" /> {t("heroBlur")}
+                        <Target className="size-3.5 text-brand-teal" /> {t("heroBlur")}
                       </span>
                       <span className="font-mono">00:24</span>
                     </div>
@@ -194,7 +199,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       {tCharacter("guessPlaceholder")}
                     </div>
                     <div className="flex gap-2">
-                      <div className="flex h-9 flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-brand-pink to-brand-violet text-xs font-semibold text-white">
+                      <div className="flex h-9 flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep text-xs font-semibold text-white">
                         {tGame("submit")}
                       </div>
                       <div className="flex h-9 w-20 items-center justify-center rounded-xl bg-secondary">
@@ -205,8 +210,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </div>
               </div>
 
-              {/* Floating cards */}
-              <div className="animate-float-slow absolute -top-4 -right-4 z-10 flex items-center gap-2 rounded-2xl border border-emerald-500/25 bg-card px-3 py-2.5 shadow-xl sm:-right-8">
+              {/* Floating cards — chetdan kesilmaydigan va tugma ustiga tushmaydigan joylashuv */}
+              <div className="animate-float-slow absolute -top-3 right-1 z-10 flex items-center gap-2 rounded-2xl border border-emerald-500/25 bg-card px-3 py-2 shadow-xl sm:-top-4 sm:-right-6">
                 <span className="flex size-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-500">
                   <Sparkles className="size-4" />
                 </span>
@@ -217,10 +222,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
 
               <div
-                className="animate-float-slow absolute -right-3 -bottom-8 z-10 flex items-center gap-2 rounded-2xl border border-brand-amber/30 bg-card px-3 py-2.5 shadow-xl sm:-right-6"
+                className="animate-float-slow absolute right-2 -bottom-2 z-10 flex items-center gap-2 rounded-2xl border border-brand-amber/35 bg-card px-3 py-2 shadow-xl sm:-right-6 sm:-bottom-4"
                 style={{ animationDelay: "-3s" }}
               >
-                <span className="flex size-8 items-center justify-center rounded-xl bg-brand-amber/15 text-orange-500">
+                <span className="flex size-8 items-center justify-center rounded-xl bg-brand-amber/15 text-amber-600 dark:text-brand-amber">
                   <Flame className="size-4" />
                 </span>
                 <div>
@@ -237,10 +242,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
               {topPlayer ? (
                 <div
-                  className="animate-float-slow absolute top-1/2 -left-5 z-10 hidden items-center gap-2 rounded-2xl border border-brand-cyan/25 bg-card px-3 py-2.5 shadow-xl sm:flex lg:-left-10"
+                  className="animate-float-slow absolute top-1/2 -left-5 z-10 hidden items-center gap-2 rounded-2xl border border-brand-amber/30 bg-card px-3 py-2.5 shadow-xl sm:flex lg:-left-10"
                   style={{ animationDelay: "-5s" }}
                 >
-                  <span className="flex size-8 items-center justify-center rounded-xl bg-brand-cyan/15 text-brand-cyan">
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-brand-amber/15 text-amber-600 dark:text-brand-amber">
                     <Trophy className="size-4" />
                   </span>
                   <div>
@@ -272,7 +277,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Link
                 key={mode.key}
                 href={mode.href}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-pink/35 hover:shadow-xl hover:shadow-brand-violet/10"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-crimson/40 hover:shadow-xl hover:shadow-brand-teal/10"
               >
                 <div
                   aria-hidden
@@ -300,7 +305,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <p className="pretty relative mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                   {t(`modes.${mode.key}.description`)}
                 </p>
-                <span className="relative mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-pink">
+                <span className="relative mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-crimson">
                   {t(`modes.${mode.key}.cta`)}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </span>
@@ -312,7 +317,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* ── Daily banner ─────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="ring-gradient relative overflow-hidden rounded-3xl border border-border bg-[radial-gradient(70%_90%_at_100%_0%,color-mix(in_oklab,var(--brand-pink)_16%,transparent),transparent_70%),radial-gradient(60%_80%_at_0%_100%,color-mix(in_oklab,var(--brand-violet)_16%,transparent),transparent_70%),var(--card)] p-6 sm:p-8 lg:p-10">
+        <div className="ring-gradient relative overflow-hidden rounded-3xl border border-border bg-[radial-gradient(70%_90%_at_100%_0%,color-mix(in_oklab,var(--brand-crimson)_14%,transparent),transparent_70%),radial-gradient(60%_80%_at_0%_100%,color-mix(in_oklab,var(--brand-teal)_15%,transparent),transparent_70%),var(--card)] p-6 sm:p-8 lg:p-10">
           <div className="relative grid items-center gap-8 lg:grid-cols-[1.3fr_0.7fr]">
             <div>
               <Badge variant="brand" className="gap-1.5">
@@ -347,7 +352,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {user ? (
                 <>
                   <div className="rounded-2xl border border-border bg-background/70 p-4">
-                    <Flame className="size-5 text-orange-500" />
+                    <Flame className="size-5 text-brand-amber" />
                     <p className="mt-3 text-xs text-muted-foreground">{t("daily.streak")}</p>
                     <p className="font-display text-2xl font-bold">
                       {tDaily("streakDays", { count: daily.stats.currentStreak })}
@@ -364,12 +369,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               ) : (
                 <>
                   <div className="rounded-2xl border border-border bg-background/70 p-4">
-                    <Target className="size-5 text-brand-pink" />
+                    <Target className="size-5 text-brand-crimson" />
                     <p className="mt-3 text-xs text-muted-foreground">{t("daily.attemptLabel")}</p>
                     <p className="font-display text-xl font-bold sm:text-2xl">{t("daily.attemptValue")}</p>
                   </div>
                   <div className="rounded-2xl border border-border bg-background/70 p-4">
-                    <RefreshCw className="size-5 text-brand-cyan" />
+                    <RefreshCw className="size-5 text-brand-teal" />
                     <p className="mt-3 text-xs text-muted-foreground">{t("daily.resetLabel")}</p>
                     <p className="font-display text-xl font-bold sm:text-2xl">00:00</p>
                   </div>
@@ -387,7 +392,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       key={i}
                       className={cn(
                         "h-2 flex-1 rounded-full",
-                        i < 2 ? "bg-brand-pink" : i === 2 ? "bg-brand-cyan" : "bg-brand-violet",
+                        i < 2 ? "bg-brand-crimson" : i === 2 ? "bg-brand-amber" : "bg-brand-teal",
                       )}
                     />
                   ))}
@@ -427,7 +432,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                   key={item.userId}
                   className={cn(
                     "flex items-center gap-3 rounded-2xl border border-border bg-background/60 p-3",
-                    item.isMe && "border-brand-pink/50 bg-brand-pink/5",
+                    item.isMe && "border-brand-crimson/50 bg-brand-crimson/5",
                   )}
                 >
                   <span
@@ -498,7 +503,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <ol className="mt-10 grid gap-6 md:grid-cols-3">
             {(["one", "two", "three"] as const).map((step, index) => (
               <li key={step} className="relative rounded-2xl border border-border bg-card p-6">
-                <span className="font-display absolute -top-4 left-6 flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-pink to-brand-violet text-sm font-bold text-white shadow-lg">
+                <span className="font-display absolute -top-4 left-6 flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-sm font-bold text-white shadow-lg">
                   {index + 1}
                 </span>
                 <h3 className="font-display mt-3 text-lg font-bold">{t(`howSteps.${step}.title`)}</h3>
@@ -513,7 +518,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* ── Final CTA ────────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl bg-[radial-gradient(60%_80%_at_0%_0%,color-mix(in_oklab,var(--brand-violet)_92%,#000),transparent_70%),linear-gradient(135deg,var(--brand-violet),var(--brand-pink)_55%,#f43f5e)] px-6 py-12 text-center text-white shadow-2xl shadow-brand-pink/20 sm:px-12 sm:py-16">
+        <div className="relative overflow-hidden rounded-3xl bg-[radial-gradient(60%_80%_at_0%_0%,color-mix(in_oklab,var(--brand-teal-deep)_92%,#000),transparent_70%),linear-gradient(135deg,var(--brand-teal-deep),var(--brand-crimson-deep)_68%,#991b1b)] px-6 py-12 text-center text-white shadow-2xl shadow-brand-crimson/20 sm:px-12 sm:py-16">
           <div aria-hidden className="absolute inset-0 bg-halftone opacity-20" />
           <div className="relative mx-auto max-w-2xl">
             <h2 className="font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">

@@ -80,13 +80,13 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
         <Link
           href="/"
           className="group flex shrink-0 items-center gap-2.5 rounded-xl"
-          aria-label="AnimeQuiz"
+          aria-label="AniQuest"
         >
-          <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-pink via-brand-violet to-brand-violet text-white shadow-lg shadow-brand-pink/25 transition-transform group-hover:scale-105 group-hover:rotate-3">
+          <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white shadow-lg shadow-brand-crimson/20 transition-transform group-hover:scale-105 group-hover:rotate-3">
             <Sparkles className="size-5" />
           </span>
           <span className="font-display text-xl font-bold tracking-tight">
-            Anime<span className="text-gradient">Quiz</span>
+            Ani<span className="text-gradient">Quest</span>
           </span>
         </Link>
 
@@ -122,12 +122,12 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="ml-1 rounded-full ring-2 ring-transparent transition hover:ring-brand-pink/40 focus-visible:ring-2 focus-visible:ring-ring"
+                  className="ml-1 rounded-full ring-2 ring-transparent transition hover:ring-brand-crimson/40 focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label={user.name}
                 >
                   <Avatar className="size-9">
                     {user.image ? <AvatarImage src={user.image} alt={user.name} /> : null}
-                    <AvatarFallback className="bg-gradient-to-br from-brand-pink to-brand-violet text-xs font-bold text-white">
+                    <AvatarFallback className="bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-xs font-bold text-white">
                       {initials(user.name) || "AQ"}
                     </AvatarFallback>
                   </Avatar>

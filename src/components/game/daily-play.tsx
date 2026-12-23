@@ -640,7 +640,7 @@ export function DailyPlay({
                     : t("alreadyPlayedDesc")}
                 </p>
               </div>
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-pink to-brand-violet text-white shadow-lg shadow-brand-pink/25">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white shadow-lg shadow-brand-crimson/20">
                 <Trophy className="size-6" />
               </span>
             </div>
@@ -652,27 +652,27 @@ export function DailyPlay({
             ) : null}
 
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-brand-pink/25 bg-brand-pink/10 px-2 py-3 text-center sm:p-4">
+              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-brand-crimson/25 bg-brand-crimson/10 px-2 py-3 text-center sm:p-4">
                 <p className="text-xs font-medium text-muted-foreground">{t("score")}</p>
-                <p className="font-display text-2xl font-extrabold sm:text-3xl text-brand-pink tabular-nums">
+                <p className="font-display text-2xl font-extrabold sm:text-3xl text-brand-crimson tabular-nums">
                   {result.score}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {result.correctCount}/{result.totalRounds} {tCommon("correct").toLowerCase()}
                 </p>
               </div>
-              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-brand-violet/25 bg-brand-violet/10 px-2 py-3 text-center sm:p-4">
+              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-brand-teal/25 bg-brand-teal/10 px-2 py-3 text-center sm:p-4">
                 <p className="text-xs font-medium text-muted-foreground">{t("rank")}</p>
-                <p className="font-display text-2xl font-extrabold sm:text-3xl text-brand-violet tabular-nums dark:text-brand-cyan">
+                <p className="font-display text-2xl font-extrabold sm:text-3xl text-brand-teal tabular-nums">
                   {result.rank ? t("rankValue", { rank: result.rank }) : "—"}
                 </p>
                 <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                   <Users className="size-3" /> {result.totalPlayers}
                 </p>
               </div>
-              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-orange-500/25 bg-orange-500/10 px-2 py-3 text-center sm:p-4">
+              <div className="row-span-3 grid grid-rows-subgrid justify-items-center gap-1 rounded-2xl border border-brand-amber/30 bg-brand-amber/10 px-2 py-3 text-center sm:p-4">
                 <p className="text-xs font-medium text-muted-foreground">{t("streak")}</p>
-                <p className="font-display text-2xl font-extrabold sm:text-3xl text-orange-600 tabular-nums dark:text-brand-amber">
+                <p className="font-display text-2xl font-extrabold sm:text-3xl text-amber-700 tabular-nums dark:text-brand-amber">
                   {t("streakDays", { count: result.currentStreak })}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -779,7 +779,7 @@ export function DailyPlay({
         <Card className="ring-gradient card-glow overflow-hidden">
           <CardHeader className="px-5 pt-6 sm:px-8 sm:pt-8">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-cyan to-brand-violet text-white shadow-lg shadow-brand-cyan/25">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-teal-deep to-brand-crimson-deep text-white shadow-lg shadow-brand-teal/25">
                 <CalendarDays className="size-6" />
               </span>
               <Badge variant="outline" className="gap-1.5 font-mono">
@@ -792,8 +792,8 @@ export function DailyPlay({
 
           <CardContent className="space-y-5 px-5 pb-7 sm:px-8 sm:pb-8">
             {!loggedIn ? (
-              <div className="space-y-4 rounded-2xl border border-brand-violet/25 bg-brand-violet/5 p-5 text-center">
-                <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-violet/15 text-brand-violet dark:text-brand-cyan">
+              <div className="space-y-4 rounded-2xl border border-brand-teal/25 bg-brand-teal/5 p-5 text-center">
+                <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-brand-teal/15 text-brand-teal">
                   <LogIn className="size-6" />
                 </span>
                 <div>
@@ -825,21 +825,21 @@ export function DailyPlay({
               <>
                 <div className="grid grid-cols-3 gap-2.5 text-center">
                   <div className="rounded-2xl border border-border bg-surface/60 p-3">
-                    <Flame className="mx-auto size-4 text-orange-500" />
+                    <Flame className="mx-auto size-4 text-brand-amber" />
                     <p className="font-display mt-1 text-xl font-bold tabular-nums">
                       {status.stats.currentStreak}
                     </p>
                     <p className="text-[11px] text-muted-foreground">{t("streak")}</p>
                   </div>
                   <div className="rounded-2xl border border-border bg-surface/60 p-3">
-                    <Star className="mx-auto size-4 text-brand-violet" />
+                    <Star className="mx-auto size-4 text-brand-crimson" />
                     <p className="font-display mt-1 text-xl font-bold tabular-nums">
                       {status.stats.bestStreak}
                     </p>
                     <p className="text-[11px] text-muted-foreground">{t("bestStreak")}</p>
                   </div>
                   <div className="rounded-2xl border border-border bg-surface/60 p-3">
-                    <Users className="mx-auto size-4 text-brand-cyan" />
+                    <Users className="mx-auto size-4 text-brand-teal" />
                     <p className="font-display mt-1 text-xl font-bold tabular-nums">
                       {status.totalPlayers}
                     </p>
@@ -850,19 +850,19 @@ export function DailyPlay({
                 <div className="space-y-2.5 rounded-2xl border border-border bg-surface/70 p-4 text-xs leading-relaxed text-muted-foreground">
                   <p className="text-sm font-semibold text-foreground">{t("rulesTitle")}</p>
                   <p className="flex items-start gap-2">
-                    <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-cyan" />
+                    <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-teal" />
                     <span>{t("ruleOne")}</span>
                   </p>
                   <p className="flex items-start gap-2">
-                    <Star className="mt-0.5 size-4 shrink-0 text-brand-pink" />
+                    <Star className="mt-0.5 size-4 shrink-0 text-brand-crimson" />
                     <span>{t("ruleTwo")}</span>
                   </p>
                   <p className="flex items-start gap-2">
-                    <Flame className="mt-0.5 size-4 shrink-0 text-orange-500" />
+                    <Flame className="mt-0.5 size-4 shrink-0 text-brand-amber" />
                     <span>{t("ruleThree")}</span>
                   </p>
                   <p className="flex items-start gap-2">
-                    <Trophy className="mt-0.5 size-4 shrink-0 text-brand-violet" />
+                    <Trophy className="mt-0.5 size-4 shrink-0 text-brand-teal" />
                     <span>{t("ruleFour")}</span>
                   </p>
                 </div>
@@ -968,7 +968,7 @@ export function DailyPlay({
         className="mb-4 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-brand-cyan via-brand-violet to-brand-pink transition-[width] duration-500"
+          className="h-full rounded-full bg-gradient-to-r from-brand-teal-deep to-brand-crimson-deep transition-[width] duration-500"
           style={{ width: `${Math.min(100, (round.roundNo / session.totalRounds) * 100)}%` }}
         />
       </div>
@@ -995,7 +995,7 @@ export function DailyPlay({
               <div className="relative aspect-[4/5] w-full overflow-hidden">
                 <div
                   aria-hidden
-                  className="absolute inset-0 bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900"
+                  className="absolute inset-0 bg-gradient-to-br from-slate-900 via-teal-950 to-slate-950"
                 />
                 {imageUrl ? (
                   <Image
@@ -1035,7 +1035,7 @@ export function DailyPlay({
           <div className="relative space-y-4 rounded-[calc(1.5rem-1.5px)] bg-card/95 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant="secondary" className="gap-1.5 font-medium">
-                <Music className="size-3.5 text-brand-cyan" /> {t("rounds.opening")}
+                <Music className="size-3.5 text-brand-teal" /> {t("rounds.opening")}
               </Badge>
               <span className="text-xs text-muted-foreground">
                 {tOpening("stageProgress", {
@@ -1051,7 +1051,7 @@ export function DailyPlay({
                   className={cn(
                     "h-1.5 flex-1 rounded-full transition-colors",
                     index <= stageNo
-                      ? "bg-gradient-to-r from-brand-cyan to-brand-violet"
+                      ? "bg-gradient-to-r from-brand-teal-deep to-brand-crimson-deep"
                       : "bg-secondary",
                   )}
                 />
@@ -1072,7 +1072,7 @@ export function DailyPlay({
         <div className="mb-4 space-y-4 rounded-2xl border border-border bg-card/90 p-4 shadow-sm sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="secondary" className="gap-1.5 font-medium">
-              <Sparkles className="size-3.5 text-brand-violet" /> {t("rounds.trivia")}
+              <Sparkles className="size-3.5 text-brand-teal" /> {t("rounds.trivia")}
             </Badge>
             <span className="text-xs text-muted-foreground">{triviaRound.category}</span>
           </div>
@@ -1098,7 +1098,7 @@ export function DailyPlay({
                       : showState && isSelected
                         ? "border-destructive/60 bg-destructive/15 text-destructive"
                         : !showState
-                          ? "border-border bg-background/70 hover:border-brand-violet/50 hover:bg-muted active:scale-[0.99]"
+                          ? "border-border bg-background/70 hover:border-brand-teal/50 hover:bg-muted active:scale-[0.99]"
                           : "border-border bg-background/50 opacity-60",
                   )}
                 >
@@ -1109,7 +1109,7 @@ export function DailyPlay({
                         ? "bg-emerald-500 text-white"
                         : showState && isSelected
                           ? "bg-destructive text-white"
-                          : "bg-muted text-muted-foreground group-hover:bg-brand-violet/15 group-hover:text-brand-violet",
+                          : "bg-muted text-muted-foreground group-hover:bg-brand-teal/15 group-hover:text-brand-teal",
                     )}
                   >
                     {showState && isCorrectOption ? (
@@ -1296,9 +1296,9 @@ export function DailyPlay({
                   {hints.map((hint) => (
                     <span
                       key={hint.index}
-                      className="animate-pop-in inline-flex items-center gap-1.5 rounded-full border border-brand-cyan/25 bg-brand-cyan/10 px-3 py-1.5 text-xs font-medium"
+                      className="animate-pop-in inline-flex items-center gap-1.5 rounded-full border border-brand-teal/25 bg-brand-teal/10 px-3 py-1.5 text-xs font-medium"
                     >
-                      <Lightbulb className="size-3.5 shrink-0 text-brand-cyan" />
+                      <Lightbulb className="size-3.5 shrink-0 text-brand-teal" />
                       {hintText(hint)}
                     </span>
                   ))}

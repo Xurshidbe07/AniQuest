@@ -63,28 +63,28 @@ export function GameResults({
       label: t("accuracy"),
       value: `${accuracy}%`,
       icon: Target,
-      color: "bg-brand-pink/15 text-brand-pink",
+      color: "bg-brand-crimson/15 text-brand-crimson",
     },
     {
       key: "xp",
       label: t("xpEarned"),
       value: `+${numberFormat.format(summary.xpEarned)} XP`,
       icon: Zap,
-      color: "bg-brand-amber/15 text-orange-600 dark:text-brand-amber",
+      color: "bg-brand-teal/15 text-brand-teal",
     },
     {
       key: "level",
       label: t("level"),
       value: String(summary.level),
       icon: Star,
-      color: "bg-brand-violet/15 text-brand-violet dark:text-brand-cyan",
+      color: "bg-brand-amber/15 text-amber-700 dark:text-brand-amber",
     },
   ];
 
   return (
     <section className="mx-auto w-full max-w-4xl px-4 py-6 pb-16 sm:px-6 sm:py-10 lg:px-8">
       {/* Sarlavha kartasi */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-violet via-brand-pink to-rose-500 p-6 text-center text-white shadow-2xl shadow-brand-pink/20 sm:p-10">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-teal-deep via-slate-900 to-brand-crimson-deep p-6 text-center text-white shadow-2xl shadow-brand-crimson/20 sm:p-10">
         <div aria-hidden className="absolute inset-0 bg-halftone opacity-20" />
         <div aria-hidden className="absolute -top-24 -right-16 size-64 rounded-full bg-white/15 blur-3xl" />
         <div aria-hidden className="absolute -bottom-24 -left-16 size-64 rounded-full bg-black/15 blur-3xl" />
@@ -136,8 +136,8 @@ export function GameResults({
       </div>
 
       {/* Natija izohi */}
-      <div className="animate-pop-in mt-4 flex items-start gap-3 rounded-2xl border border-brand-pink/20 bg-gradient-to-r from-brand-pink/10 via-brand-violet/10 to-brand-cyan/10 px-4 py-3.5">
-        <Sparkles className="mt-0.5 size-5 shrink-0 text-brand-pink" />
+      <div className="animate-pop-in mt-4 flex items-start gap-3 rounded-2xl border border-brand-crimson/20 bg-gradient-to-r from-brand-crimson/10 to-brand-teal/10 px-4 py-3.5">
+        <Sparkles className="mt-0.5 size-5 shrink-0 text-brand-crimson" />
         <p className="text-sm leading-relaxed font-medium">{t(messageKey)}</p>
       </div>
 
@@ -150,7 +150,7 @@ export function GameResults({
       ) : (
         <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-dashed border-border bg-surface/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-2.5 text-sm">
-            <LogIn className="mt-0.5 size-4 shrink-0 text-brand-violet" />
+            <LogIn className="mt-0.5 size-4 shrink-0 text-brand-teal" />
             <div className="space-y-0.5">
               <p className="font-semibold">{t("loginToSave")}</p>
               <p className="text-xs text-muted-foreground">{t("guestSaved")}</p>
@@ -167,7 +167,7 @@ export function GameResults({
       {/* Raundlar bo‘yicha tahlil */}
       <div className="mt-6 rounded-3xl border border-border bg-card p-5 sm:p-6">
         <h3 className="font-display flex items-center gap-2 text-lg font-bold">
-          <ListChecks className="size-5 text-brand-violet" /> {t("roundBreakdown")}
+          <ListChecks className="size-5 text-brand-teal" /> {t("roundBreakdown")}
         </h3>
         <ul className="mt-3 divide-y divide-border/70">
           {summary.rounds.map((round) => {

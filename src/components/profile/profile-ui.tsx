@@ -49,10 +49,10 @@ export type GameSummary = {
 };
 
 export const MODE_ACCENT: Record<string, string> = {
-  character: "from-brand-pink to-rose-500",
-  trivia: "from-brand-violet to-indigo-500",
-  opening: "from-brand-cyan to-sky-500",
-  daily: "from-brand-amber to-orange-500",
+  character: "from-brand-crimson-deep to-red-700",
+  trivia: "from-brand-teal-deep to-teal-700",
+  opening: "from-teal-700 to-brand-teal-deep",
+  daily: "from-brand-amber to-amber-600",
 };
 
 export function AchievementGrid({
@@ -77,7 +77,7 @@ export function AchievementGrid({
             className={cn(
               "rounded-2xl border p-4 transition",
               item.unlocked
-                ? "border-brand-pink/30 bg-gradient-to-br from-brand-pink/10 via-card to-brand-violet/10 shadow-sm"
+                ? "border-brand-crimson/30 bg-gradient-to-br from-brand-crimson/10 via-card to-brand-teal/10 shadow-sm"
                 : "border-border bg-card/60",
             )}
           >
@@ -86,7 +86,7 @@ export function AchievementGrid({
                 className={cn(
                   "flex size-10 shrink-0 items-center justify-center rounded-xl",
                   item.unlocked
-                    ? "bg-gradient-to-br from-brand-pink to-brand-violet text-white shadow-md"
+                    ? "bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white shadow-md"
                     : "bg-muted text-muted-foreground",
                 )}
               >
@@ -104,7 +104,7 @@ export function AchievementGrid({
                   <Progress
                     value={item.progressPercent}
                     className="h-1.5"
-                    indicatorClassName={item.unlocked ? "bg-gradient-to-r from-brand-pink to-brand-violet" : undefined}
+                    indicatorClassName={item.unlocked ? "bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep" : undefined}
                     aria-label={`${label.title}: ${item.current}/${item.target}`}
                   />
                   <span className="w-10 shrink-0 text-right text-[11px] font-medium text-muted-foreground tabular-nums">
