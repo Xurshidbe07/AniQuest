@@ -50,7 +50,7 @@ export async function GET(request: Request, context: { params: Promise<{ date: s
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 45%, #831843 100%)",
+          background: "linear-gradient(135deg, #0b1117 0%, #0f4c4c 52%, #7f1d1d 100%)",
           color: "white",
           fontFamily: "Arial, sans-serif",
         }}
@@ -62,7 +62,7 @@ export async function GET(request: Request, context: { params: Promise<{ date: s
                 width: 56,
                 height: 56,
                 borderRadius: 18,
-                background: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+                background: "linear-gradient(135deg, #dc2626, #0f766e)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -72,7 +72,7 @@ export async function GET(request: Request, context: { params: Promise<{ date: s
             >
               AQ
             </div>
-            <div style={{ fontSize: 34, fontWeight: 700 }}>Anime Quiz</div>
+            <div style={{ fontSize: 34, fontWeight: 700 }}>AniQuest</div>
           </div>
           <div style={{ fontSize: 26, opacity: 0.85 }}>{`Daily Challenge · ${date}`}</div>
         </div>
@@ -117,7 +117,7 @@ export async function GET(request: Request, context: { params: Promise<{ date: s
 
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, opacity: 0.8 }}>
           <span>Sen ham sinab ko‘r!</span>
-          <span>animequiz.uz</span>
+          <span>aniquestuz.com</span>
         </div>
       </div>
     ),

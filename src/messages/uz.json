@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "Anime Quiz — bilimingizni sinab ko‘ring",
+    "title": "AniQuest — bilimingizni sinab ko‘ring",
     "description": "Anime qahramonlari, openinglar, trivia va kunlik challenge — sevimli animelaringiz bo‘yicha bilimingizni sinang."
   },
   "nav": {
@@ -119,7 +119,7 @@
       "attemptValue": "Kuniga 1",
       "resetLabel": "Yangilanadi (Toshkent)"
     },
-    "featuresTitle": "Nega Anime Quiz?",
+    "featuresTitle": "Nega AniQuest?",
     "features": {
       "fair": {
         "title": "Halol o‘yin",
@@ -323,8 +323,8 @@
     "bestStreak": "Eng yaxshi streak",
     "share": "Natijani ulashish",
     "shareCopied": "Natija nusxalandi!",
-    "shareText": "Anime Quiz — kunlik challenge ({date})\n{grid}\nTo‘g‘ri javob: {score}/5 · {points} ball · Streak: {streak} kun\nSen ham sinab ko‘r!",
-    "shareTitle": "Anime Quiz kunlik natijasi",
+    "shareText": "AniQuest — kunlik challenge ({date})\n{grid}\nTo‘g‘ri javob: {score}/5 · {points} ball · Streak: {streak} kun\nSen ham sinab ko‘r!",
+    "shareTitle": "AniQuest kunlik natijasi",
     "downloadCard": "Kartochkani yuklab olish",
     "viewLeaderboard": "Kunlik reyting",
     "gridLabel": "Raundlar natijasi",
@@ -334,7 +334,7 @@
     "streakIncreased": "Streak yangilandi: {count} kun!",
     "streakBroken": "Yangi streak boshlandi: 1 kun",
     "streakSame": "Streak: {count} kun",
-    "shareImageAlt": "Anime Quiz kunlik challenge natijasi: {score}/5 to‘g‘ri javob, streak {streak} kun",
+    "shareImageAlt": "AniQuest kunlik challenge natijasi: {score}/5 to‘g‘ri javob, streak {streak} kun",
     "rounds": {
       "character": "Qahramon",
       "opening": "Opening",
@@ -450,7 +450,7 @@
     "totalRounds": "Jami raundlar"
   },
   "auth": {
-    "loginTitle": "Anime Quiz’ga kirish",
+    "loginTitle": "AniQuest’ga kirish",
     "loginSubtitle": "Google yoki Discord orqali kiring — XP, daraja, streak va reyting saqlanadi.",
     "google": "Google bilan davom etish",
     "discord": "Discord bilan davom etish",
@@ -593,12 +593,12 @@
     "sourceAnimeThemes": "AnimeThemes API",
     "sourceJikan": "Jikan (MyAnimeList)",
     "disclaimer": "Anime nomlari, tasvirlar va audio parchalar o‘z mualliflik egalariga tegishli. Sayt ta’limiy va ko‘ngilochar maqsadda yaratilgan.",
-    "copyright": "© {year} Anime Quiz. Barcha huquqlar o‘z egalarida."
+    "copyright": "© {year} AniQuest. Barcha huquqlar o‘z egalarida."
   },
   "legal": {
     "privacyTitle": "Maxfiylik siyosati",
     "privacyUpdated": "Oxirgi yangilanish: 2026-yil dekabr",
-    "privacyIntro": "Anime Quiz sizning maxfiyligingizga hurmat bilan qaraydi. Ushbu siyosat qanday ma’lumotlar to‘planishi va ishlatilishini tushuntiradi.",
+    "privacyIntro": "AniQuest sizning maxfiyligingizga hurmat bilan qaraydi. Ushbu siyosat qanday ma’lumotlar to‘planishi va ishlatilishini tushuntiradi.",
     "privacySections": {
       "collectTitle": "Qanday ma’lumotlarni to‘playmiz?",
       "collectBody": "Hisob yaratganingizda Google yoki Discord orqali ism, email va profil rasmi olinadi. O‘yin davomida javoblar, ballar, XP, daraja, streak va sessiya vaqtlari saqlanadi. Mehmon sifatida o‘ynaganingizda natijalar faqat brauzeringizning localStorage xotirasida qoladi.",
@@ -611,11 +611,11 @@
       "rightsTitle": "Sizning huquqlaringiz",
       "rightsBody": "Hisobingizni o‘chirishni yoki ma’lumotlaringiz nusxasini so‘rash uchun biz bilan bog‘laning. Brauzerdagi mehmon natijalarini istalgan vaqtda tozalashingiz mumkin.",
       "contactTitle": "Bog‘lanish",
-      "contactBody": "Savollar uchun: privacy@animequiz.uz"
+      "contactBody": "Savollar uchun: privacy@aniquestuz.com"
     },
     "termsTitle": "Foydalanish shartlari",
     "termsUpdated": "Oxirgi yangilanish: 2026-yil dekabr",
-    "termsIntro": "Anime Quiz’dan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz.",
+    "termsIntro": "AniQuest’dan foydalanish orqali siz quyidagi shartlarga rozilik bildirasiz.",
     "termsSections": {
       "useTitle": "Xizmatdan foydalanish",
       "useBody": "Sayt anime muxlislari uchun ko‘ngilochar viktorina sifatida taqdim etiladi. Avtomatlashtirilgan botlar, skriptlar yoki cheating orqali reytingni buzish taqiqlanadi. Qoidabuzarlik aniqlangan sessiyalar bekor qilinishi mumkin.",
@@ -628,7 +628,7 @@
       "changesTitle": "O‘zgarishlar",
       "changesBody": "Biz ushbu shartlarni vaqti-vaqti bilan yangilashimiz mumkin. Muhim o‘zgarishlar saytda e’lon qilinadi. Xizmatdan foydalanishni davom ettirish yangi shartlarga rozilik hisoblanadi.",
       "contactTitle": "Bog‘lanish",
-      "contactBody": "Savollar uchun: support@animequiz.uz"
+      "contactBody": "Savollar uchun: support@aniquestuz.com"
     }
   },
   "errors": {

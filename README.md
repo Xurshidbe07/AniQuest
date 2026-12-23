@@ -1,4 +1,4 @@
-# Anime Quiz (AniQuest)
+# AniQuest (aniquestuz.com)
 
 O‘zbekiston uchun anime viktorina platformasi: **qahramonni top**, **anime savollari (trivia)**, **openingni top** va har kuni bir marta o‘ynaladigan **kunlik challenge**, reyting, profil, admin panel va uch tilda (`uz` / `ru` / `en`) interfeys.
 
@@ -49,7 +49,7 @@ cp .env.example .env
 - `AUTH_SECRET` — kamida 32 belgili tasodifiy satr (`npx auth secret`)
 - `CRON_SECRET` — cron endpoint uchun maxfiy kalit
 - `ENABLE_DEMO_LOGIN="true"` — faqat lokal/demo uchun (email + ism bilan kirish)
-- `ADMIN_EMAILS="admin@animequiz.uz"` — admin huquqi beriladigan emaillar
+- `ADMIN_EMAILS="admin@aniquestuz.com"` — admin huquqi beriladigan emaillar
 
 > Lokal PostgreSQL klasteri (loyiha papkasidagi `.local/pgdata`, port `5434`) ishlatilsa:
 > `& 'C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe' -D '.local\pgdata' -l '.local\pg.log' -o '-p 5434' start`
@@ -74,7 +74,7 @@ Ochish: <http://localhost:3000> (uz), `/ru`, `/en`. Demo login: `/login` → ism
 
 ### Demo admin
 
-`ADMIN_EMAILS` dagi email bilan demo login qiling (masalan `admin@animequiz.uz`) — header’da **Admin panel** havolasi paydo bo‘ladi: `/admin`.
+`ADMIN_EMAILS` dagi email bilan demo login qiling (masalan `admin@aniquestuz.com`) — header’da **Admin panel** havolasi paydo bo‘ladi: `/admin`.
 
 ---
 

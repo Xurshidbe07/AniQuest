@@ -64,7 +64,7 @@ export function LocaleSwitcher() {
             className="justify-between gap-4"
           >
             <span>{LOCALE_LABELS[item]}</span>
-            {item === locale ? <Check className="size-4 text-brand-pink" /> : null}
+            {item === locale ? <Check className="size-4 text-brand-crimson" /> : null}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

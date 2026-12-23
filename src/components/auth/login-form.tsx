@@ -116,12 +116,12 @@ export function LoginForm({
   return (
     <div className="mx-auto grid w-full max-w-5xl items-stretch gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:py-16">
       {/* Intro panel */}
-      <div className="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-brand-violet via-brand-pink to-rose-500 p-8 text-white lg:flex lg:flex-col lg:justify-between">
+      <div className="relative hidden overflow-hidden rounded-3xl bg-gradient-to-br from-brand-teal-deep via-slate-900 to-brand-crimson-deep p-8 text-white lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden className="absolute inset-0 bg-halftone opacity-20" />
         <div aria-hidden className="absolute -right-16 -bottom-16 size-64 rounded-full bg-white/15 blur-3xl" />
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur">
-            <Sparkles className="size-3.5" /> Anime Quiz
+            <Sparkles className="size-3.5" /> AniQuest
           </span>
           <h2 className="font-display mt-8 text-4xl leading-tight font-bold text-balance">
             {t("promoTitle")}
@@ -144,7 +144,7 @@ export function LoginForm({
       {/* Form */}
       <Card className="card-glow justify-center border-border/80">
         <CardHeader className="px-6 pt-7 sm:px-8">
-          <div className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-pink to-brand-violet text-white shadow-lg">
+          <div className="mb-2 flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white shadow-lg">
             <LogIn className="size-6" />
           </div>
           <CardTitle className="text-2xl sm:text-3xl">
@@ -207,9 +207,9 @@ export function LoginForm({
 
           {providers.demo ? (
             <form onSubmit={handleDemoSubmit} className="space-y-4">
-              <div className="rounded-xl border border-brand-violet/20 bg-brand-violet/5 p-3.5">
+              <div className="rounded-xl border border-brand-teal/25 bg-brand-teal/5 p-3.5">
                 <p className="flex items-center gap-2 text-sm font-semibold">
-                  <UserRound className="size-4 text-brand-violet" /> {t("demoTitle")}
+                  <UserRound className="size-4 text-brand-teal" /> {t("demoTitle")}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   {t("demoDescription")}

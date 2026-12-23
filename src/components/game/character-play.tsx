@@ -389,7 +389,7 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
         className="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-brand-pink via-brand-violet to-brand-cyan transition-[width] duration-500"
+          className="h-full rounded-full bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep transition-[width] duration-500"
           style={{ width: `${Math.min(100, (round.roundNo / session.totalRounds) * 100)}%` }}
         />
       </div>
@@ -401,7 +401,7 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
             <div className="relative aspect-[4/5] w-full overflow-hidden">
               <div
                 aria-hidden
-                className="absolute inset-0 bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900"
+                className="absolute inset-0 bg-gradient-to-br from-slate-900 via-teal-950 to-slate-950"
               />
               <Image
                 key={imageUrl}
@@ -426,7 +426,7 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
               <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 pt-12 pb-3 text-[11px] font-medium text-white/90">
                 {revealLevel < 4 ? (
                   <span className="inline-flex items-center gap-1.5">
-                    <Eye className="size-3.5 text-brand-cyan" />
+                    <Eye className="size-3.5 text-brand-teal" />
                     {tCharacter("revealNote", { level: revealLevel })}
                   </span>
                 ) : (
@@ -580,9 +580,9 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
                   {hints.map((hint) => (
                     <span
                       key={hint.index}
-                      className="animate-pop-in inline-flex items-center gap-1.5 rounded-full border border-brand-cyan/25 bg-brand-cyan/10 px-3 py-1.5 text-xs font-medium"
+                      className="animate-pop-in inline-flex items-center gap-1.5 rounded-full border border-brand-teal/25 bg-brand-teal/10 px-3 py-1.5 text-xs font-medium"
                     >
-                      <Lightbulb className="size-3.5 shrink-0 text-brand-cyan" />
+                      <Lightbulb className="size-3.5 shrink-0 text-brand-teal" />
                       {hintText(hint)}
                     </span>
                   ))}

@@ -49,7 +49,7 @@ export default async function TermsPage({
             className="rounded-2xl border border-border bg-card/80 p-5 shadow-sm sm:p-6"
           >
             <h2 className="font-display flex items-start gap-2.5 text-lg font-bold">
-              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-brand-pink/15 font-mono text-xs text-brand-pink">
+              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-brand-crimson/15 font-mono text-xs text-brand-crimson">
                 {index + 1}
               </span>
               {t(`termsSections.${section}Title`)}

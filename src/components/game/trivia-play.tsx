@@ -351,7 +351,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
         className="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-secondary"
       >
         <div
-          className="h-full rounded-full bg-gradient-to-r from-brand-pink via-brand-violet to-brand-cyan transition-[width] duration-500"
+          className="h-full rounded-full bg-gradient-to-r from-brand-crimson-deep to-brand-teal-deep transition-[width] duration-500"
           style={{ width: `${Math.min(100, (round.roundNo / session.totalRounds) * 100)}%` }}
         />
       </div>
@@ -411,7 +411,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
               className={cn(
                 "group flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left text-sm font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-base",
                 !feedback &&
-                  "border-border bg-card/90 hover:-translate-y-0.5 hover:border-brand-violet/50 hover:bg-brand-violet/5 hover:shadow-md active:translate-y-0 disabled:pointer-events-none disabled:opacity-70",
+                  "border-border bg-card/90 hover:-translate-y-0.5 hover:border-brand-teal/50 hover:bg-brand-teal/5 hover:shadow-md active:translate-y-0 disabled:pointer-events-none disabled:opacity-70",
                 isCorrectOption &&
                   "animate-pop-in border-emerald-500/60 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100",
                 isWrongChosen &&
@@ -422,7 +422,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
               <span
                 className={cn(
                   "flex size-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold transition-colors",
-                  !feedback && "bg-muted text-muted-foreground group-hover:bg-brand-violet/15 group-hover:text-brand-violet",
+                  !feedback && "bg-muted text-muted-foreground group-hover:bg-brand-teal/15 group-hover:text-brand-teal",
                   isCorrectOption && "bg-emerald-500 text-white",
                   isWrongChosen && "bg-destructive text-white",
                   feedback && !isCorrectOption && !isWrongChosen && "bg-muted text-muted-foreground",

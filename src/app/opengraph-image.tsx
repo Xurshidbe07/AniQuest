@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
-export const alt = "Anime Quiz — anime bilimdoni bo‘lish vaqti";
+export const alt = "AniQuest — anime bilimdoni bo‘lish vaqti";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,7 +17,7 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "linear-gradient(135deg, #1e1b4b 0%, #4c1d95 48%, #831843 100%)",
+          background: "linear-gradient(135deg, #0b1117 0%, #0f4c4c 52%, #7f1d1d 100%)",
           color: "white",
           fontFamily: "Arial, sans-serif",
         }}
@@ -28,7 +28,7 @@ export default function OpengraphImage() {
               width: 64,
               height: 64,
               borderRadius: 20,
-              background: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+              background: "linear-gradient(135deg, #dc2626, #0f766e)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -38,7 +38,7 @@ export default function OpengraphImage() {
           >
             AQ
           </div>
-          <div style={{ fontSize: 36, fontWeight: 700 }}>Anime Quiz</div>
+          <div style={{ fontSize: 36, fontWeight: 700 }}>AniQuest</div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 48 }}>
@@ -84,7 +84,7 @@ export default function OpengraphImage() {
 
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, opacity: 0.82 }}>
           <span>Bilimingizni sinang — ro‘yxatdan o‘tish shart emas</span>
-          <span>animequiz.uz</span>
+          <span>aniquestuz.com</span>
         </div>
       </div>
     ),

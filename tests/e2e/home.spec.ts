@@ -80,7 +80,7 @@ test.describe("Bosh sahifa, til, mavzu va SEO", () => {
 
     const manifest = await request.get("/manifest.webmanifest");
     expect(manifest.status()).toBe(200);
-    expect(await manifest.text()).toContain("Anime Quiz");
+    expect(await manifest.text()).toContain("AniQuest");
   });
 
   test("noma’lum URL 404 sahifasini ko‘rsatadi", async ({ page }) => {

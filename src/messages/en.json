@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "Anime Quiz — test your anime knowledge",
+    "title": "AniQuest — test your anime knowledge",
     "description": "Anime characters, openings, trivia and a daily challenge — test how well you know your favourite anime."
   },
   "nav": {
@@ -119,7 +119,7 @@
       "attemptValue": "1 per day",
       "resetLabel": "Resets (Tashkent)"
     },
-    "featuresTitle": "Why Anime Quiz?",
+    "featuresTitle": "Why AniQuest?",
     "features": {
       "fair": {
         "title": "Fair play",
@@ -323,8 +323,8 @@
     "bestStreak": "Best streak",
     "share": "Share result",
     "shareCopied": "Result copied!",
-    "shareText": "Anime Quiz — daily challenge ({date})\n{grid}\nCorrect: {score}/5 · {points} pts · Streak: {streak} days\nTry it yourself!",
-    "shareTitle": "Anime Quiz daily challenge result",
+    "shareText": "AniQuest — daily challenge ({date})\n{grid}\nCorrect: {score}/5 · {points} pts · Streak: {streak} days\nTry it yourself!",
+    "shareTitle": "AniQuest daily challenge result",
     "downloadCard": "Download card",
     "viewLeaderboard": "Daily leaderboard",
     "gridLabel": "Round results",
@@ -334,7 +334,7 @@
     "streakIncreased": "Streak updated: {count} days!",
     "streakBroken": "New streak started: 1 day",
     "streakSame": "Streak: {count} days",
-    "shareImageAlt": "Anime Quiz daily challenge result: {score}/5 correct, {streak}-day streak",
+    "shareImageAlt": "AniQuest daily challenge result: {score}/5 correct, {streak}-day streak",
     "rounds": {
       "character": "Character",
       "opening": "Opening",
@@ -450,7 +450,7 @@
     "totalRounds": "Total rounds"
   },
   "auth": {
-    "loginTitle": "Sign in to Anime Quiz",
+    "loginTitle": "Sign in to AniQuest",
     "loginSubtitle": "Continue with Google or Discord — your XP, level, streak and leaderboard spot are saved.",
     "google": "Continue with Google",
     "discord": "Continue with Discord",
@@ -593,12 +593,12 @@
     "sourceAnimeThemes": "AnimeThemes API",
     "sourceJikan": "Jikan (MyAnimeList)",
     "disclaimer": "Anime titles, images and audio clips belong to their respective copyright owners. This site is built for educational and entertainment purposes.",
-    "copyright": "© {year} Anime Quiz. All rights belong to their respective owners."
+    "copyright": "© {year} AniQuest. All rights belong to their respective owners."
   },
   "legal": {
     "privacyTitle": "Privacy policy",
     "privacyUpdated": "Last updated: December 2026",
-    "privacyIntro": "Anime Quiz respects your privacy. This policy explains what data we collect and how it is used.",
+    "privacyIntro": "AniQuest respects your privacy. This policy explains what data we collect and how it is used.",
     "privacySections": {
       "collectTitle": "What data do we collect?",
       "collectBody": "When you create an account with Google or Discord, we receive your name, email and avatar. During games we store answers, scores, XP, level, streak and session timestamps. In guest mode, results stay only in your browser's localStorage.",
@@ -611,11 +611,11 @@
       "rightsTitle": "Your rights",
       "rightsBody": "Contact us to delete your account or request a copy of your data. You can clear guest results from your browser at any time.",
       "contactTitle": "Contact",
-      "contactBody": "Questions: privacy@animequiz.uz"
+      "contactBody": "Questions: privacy@aniquestuz.com"
     },
     "termsTitle": "Terms of use",
     "termsUpdated": "Last updated: December 2026",
-    "termsIntro": "By using Anime Quiz you agree to the following terms.",
+    "termsIntro": "By using AniQuest you agree to the following terms.",
     "termsSections": {
       "useTitle": "Using the service",
       "useBody": "The site is provided as an entertainment quiz for anime fans. Manipulating the leaderboard with bots, scripts or cheating is prohibited. Sessions found in violation may be voided.",
@@ -628,7 +628,7 @@
       "changesTitle": "Changes",
       "changesBody": "We may update these terms from time to time. Important changes will be announced on the site. Continuing to use the service constitutes acceptance of the new terms.",
       "contactTitle": "Contact",
-      "contactBody": "Questions: support@animequiz.uz"
+      "contactBody": "Questions: support@aniquestuz.com"
     }
   },
   "errors": {

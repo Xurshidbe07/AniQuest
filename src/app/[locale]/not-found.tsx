@@ -8,7 +8,7 @@ export default async function LocaleNotFound() {
 
   return (
     <section className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center sm:px-6">
-      <span className="flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-violet to-brand-pink text-white shadow-xl shadow-brand-violet/25">
+      <span className="flex size-16 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-crimson-deep to-brand-teal-deep text-white shadow-xl shadow-brand-teal/25">
         <Compass className="size-8" />
       </span>
       <p className="font-display mt-6 text-6xl font-extrabold tracking-tight text-gradient">404</p>
