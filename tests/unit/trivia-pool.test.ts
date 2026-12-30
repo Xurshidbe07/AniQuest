@@ -165,4 +165,14 @@ describe("orderTriviaCandidates", () => {
     });
     expect(firstRound[0]!.id).not.toBe(ordered[0]!.id);
   });
+
+  it("anime ichidagi syujet (plot) savollarini metama’lumotlardan oldin beradi", () => {
+    const pool: TriviaCandidate[] = [
+      { id: "meta-1", difficulty: 3, dedupeKey: "gen:year:1:uz" },
+      { id: "meta-2", difficulty: 3, dedupeKey: "gen:studio:1:uz" },
+      { id: "lore-1", difficulty: 3, dedupeKey: "plot:aot-wall-maria-breach:uz" },
+    ];
+    const ordered = orderTriviaCandidates(pool, { ...base, totalRounds: 3, roundNo: 1 });
+    expect(ordered[0]!.id).toBe("lore-1");
+  });
 });

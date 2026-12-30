@@ -29,6 +29,8 @@ export const createGameSchema = z.object({
   locale: localeSchema.optional(),
   /** Faqat trivia uchun: barcha savollar shu animega tegishli bo‘ladi. */
   animeId: idSchema.optional(),
+  /** Aralash (osonidan qiyiniga) rejim. */
+  progressive: z.boolean().optional(),
 });
 
 export const answerRoundSchema = z.object({

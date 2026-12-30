@@ -31,6 +31,7 @@ export async function POST(request: Request) {
         rounds: parsed.data.rounds,
         locale,
         animeId: parsed.data.animeId ?? null,
+        progressive: parsed.data.progressive ?? false,
       },
       user ? { id: user.id } : null,
     );

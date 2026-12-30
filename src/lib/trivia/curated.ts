@@ -1,3 +1,6 @@
+import { CURATED_LORE_A } from "./curated-lore-a";
+import { CURATED_LORE_B } from "./curated-lore-b";
+
 /**
  * Qo‘lda tekshirilgan maxsus savollar: musiqa (anisong) va syujet (plot).
  * Har bir matn uch tilda (uz/ru/en) yozilgan; anime nomi DB dagi titleRomaji bilan mos.
@@ -450,6 +453,8 @@ export const CURATED_PLOTS: CuratedPlot[] = [
       en: "Lelouch receives the power of absolute command, Geass, from C.C.",
     },
   },
+  ...CURATED_LORE_A,
+  ...CURATED_LORE_B,
 ];
 
 /** Musiqa savollarida ishlatiladigan opening/ending nomlari. */

@@ -84,3 +84,28 @@ export function msUntilNextTashkentMidnight(now: Date = new Date()): number {
   const nextMidnightUtc = Date.UTC(year ?? 1970, (month ?? 1) - 1, (day ?? 1) + 1, 0, 0, 0) - 5 * 60 * 60 * 1000;
   return Math.max(0, nextMidnightUtc - now.getTime());
 }
+
+const PROGRESSIVE_PREFIX = "prog:";
+
+/** Aralash (osonidan qiyiniga) rejim uchun seed ni belgilaydi. */
+export function encodeProgressiveSeed(rawSeed: string, progressive?: boolean): string {
+  if (!progressive) return rawSeed;
+  return rawSeed.startsWith(PROGRESSIVE_PREFIX) ? rawSeed : `${PROGRESSIVE_PREFIX}${rawSeed}`;
+}
+
+export function isProgressiveSeed(seed: string): boolean {
+  return seed.startsWith(PROGRESSIVE_PREFIX);
+}
+
+/**
+ * Aralash rejimda raund raqamiga qarab qiyinlikni oshirib boradi:
+ * 1-uchdan bir qism -> 1 (Oson), 2-qism -> 3 (O‘rta), oxirgi qism -> 5 (Qiyin).
+ */
+export function progressiveDifficultyForRound(roundNo: number, totalRounds: number): 1 | 3 | 5 {
+  const total = Math.max(1, totalRounds);
+  const firstCutoff = Math.ceil(total / 3);
+  const secondCutoff = Math.ceil((total * 2) / 3);
+  if (roundNo <= firstCutoff) return 1;
+  if (roundNo <= secondCutoff) return 3;
+  return 5;
+}

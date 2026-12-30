@@ -22,7 +22,20 @@ import { ALLOWED_ROUNDS, type Difficulty, type PlayableMode, type StartGameRespo
 import { DIFFICULTY_MULTIPLIERS, difficultyMultiplier } from "@/lib/game/scoring";
 import { parseApiError, readJsonSafe } from "@/lib/client/api";
 
-const DIFFICULTIES: Difficulty[] = [1, 2, 3, 4, 5];
+type DifficultyPresetId = "easy" | "medium" | "hard" | "mixed";
+
+type DifficultyPreset = {
+  id: DifficultyPresetId;
+  difficulty: Difficulty;
+  progressive: boolean;
+};
+
+const DIFFICULTY_PRESETS: readonly DifficultyPreset[] = [
+  { id: "easy", difficulty: 1, progressive: false },
+  { id: "medium", difficulty: 3, progressive: false },
+  { id: "hard", difficulty: 5, progressive: false },
+  { id: "mixed", difficulty: 3, progressive: true },
+];
 
 type RoundCount = (typeof ALLOWED_ROUNDS)[number];
 
@@ -30,6 +43,14 @@ type AnimeQuizInfo = {
   anime: { id: string; title: string; titleRomaji: string; year: number | null };
   totalQuestions: number;
   allowedRounds: number[];
+};
+
+type FeaturedAnimeItem = {
+  id: string;
+  title: string;
+  titleRomaji: string;
+  year: number | null;
+  questionCount: number;
 };
 
 export function GameSetup({
@@ -47,11 +68,17 @@ export function GameSetup({
   onStarted: (data: StartGameResponse) => void;
 }) {
   const t = useTranslations("play.setup");
+  const tDifficulty = useTranslations("difficulty");
   const tErrors = useTranslations("errors");
   const tNav = useTranslations("nav");
   const locale = useLocale();
 
-  const [difficulty, setDifficulty] = React.useState<Difficulty>(3);
+  const [difficultyPreset, setDifficultyPreset] = React.useState<DifficultyPresetId>("medium");
+  const activePreset =
+    DIFFICULTY_PRESETS.find((preset) => preset.id === difficultyPreset) ?? DIFFICULTY_PRESETS[1]!;
+  const difficulty = activePreset.difficulty;
+  const progressive = activePreset.progressive;
+
   const [rounds, setRounds] = React.useState<RoundCount>(10);
   const [starting, setStarting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -62,6 +89,26 @@ export function GameSetup({
   const [animeInfo, setAnimeInfo] = React.useState<AnimeQuizInfo | null>(null);
   const [animeChecking, setAnimeChecking] = React.useState(false);
   const [animeInfoError, setAnimeInfoError] = React.useState(false);
+  const [featuredAnime, setFeaturedAnime] = React.useState<FeaturedAnimeItem[]>([]);
+
+  React.useEffect(() => {
+    if (!animePicker) return;
+    const controller = new AbortController();
+    fetch(`/api/anime/featured?locale=${locale}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return (await response.json()) as { items?: FeaturedAnimeItem[] };
+      })
+      .then((data) => {
+        if (data && Array.isArray(data.items)) {
+          setFeaturedAnime(data.items);
+        }
+      })
+      .catch(() => {
+        // ixtiyoriy tezkor ro‘yxat — xato bo‘lsa yashirin qoladi
+      });
+    return () => controller.abort();
+  }, [animePicker, locale]);
 
   React.useEffect(() => {
     if (!anime) {
@@ -132,6 +179,7 @@ export function GameSetup({
         body: JSON.stringify({
           mode,
           difficulty,
+          progressive,
           rounds,
           locale,
           ...(animePicker && anime ? { animeId: anime.id } : {}),
@@ -226,24 +274,63 @@ export function GameSetup({
                   <span className="text-muted-foreground">{t("animeOptional")}</span>
                 ) : null}
               </div>
+              {featuredAnime.length > 0 ? (
+                <div className="mt-2.5">
+                  <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+                    {t("animePopular")}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {featuredAnime.map((item) => {
+                      const selected = anime?.id === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={starting}
+                          onClick={() => {
+                            if (selected) {
+                              clearAnime();
+                            } else {
+                              setAnime({ id: item.id, title: item.title });
+                              setAnimeQuery(item.title);
+                            }
+                          }}
+                          className={cn(
+                            "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
+                            selected
+                              ? "border-brand-crimson bg-brand-crimson/10 text-brand-crimson"
+                              : "border-border bg-background/70 text-foreground hover:border-brand-crimson/40 hover:bg-muted",
+                          )}
+                        >
+                          {item.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
             </fieldset>
           ) : null}
 
           {/* Qiyinlik */}
           <fieldset>
             <legend className="text-sm font-semibold">{t("difficulty")}</legend>
-            <div className="mt-2.5 grid grid-cols-5 gap-2">
-              {DIFFICULTIES.map((level) => {
-                const active = difficulty === level;
+            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {DIFFICULTY_PRESETS.map((preset) => {
+                const active = difficultyPreset === preset.id;
+                const label = tDifficulty(preset.id);
+                const subLabel = preset.progressive
+                  ? tDifficulty("mixedHint")
+                  : `×${DIFFICULTY_MULTIPLIERS[preset.difficulty]}`;
                 return (
                   <button
-                    key={level}
+                    key={preset.id}
                     type="button"
                     aria-pressed={active}
-                    onClick={() => setDifficulty(level)}
+                    onClick={() => setDifficultyPreset(preset.id)}
                     disabled={starting}
                     className={cn(
-                      "flex flex-col items-center gap-0.5 rounded-2xl border px-1 py-3 transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60",
+                      "flex flex-col items-center gap-0.5 rounded-2xl border px-2 py-3 text-center transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-60",
                       active
                         ? "border-brand-crimson bg-brand-crimson/10 shadow-lg shadow-brand-crimson/10"
                         : "border-border bg-background/60 hover:border-brand-crimson/40 hover:bg-muted",
@@ -251,14 +338,14 @@ export function GameSetup({
                   >
                     <span
                       className={cn(
-                        "font-display text-2xl leading-none font-bold",
+                        "font-display text-base leading-tight font-bold sm:text-lg",
                         active ? "text-brand-crimson" : "text-foreground",
                       )}
                     >
-                      {level}
+                      {label}
                     </span>
                     <span className="text-[11px] font-medium text-muted-foreground">
-                      ×{DIFFICULTY_MULTIPLIERS[level]}
+                      {subLabel}
                     </span>
                   </button>
                 );
@@ -299,7 +386,11 @@ export function GameSetup({
           <div className="space-y-2 rounded-2xl border border-border bg-surface/70 p-3.5 text-xs leading-relaxed text-muted-foreground">
             <p className="flex items-start gap-2">
               <Sparkles className="mt-0.5 size-4 shrink-0 text-brand-crimson" />
-              <span>{t("scoring", { multiplier: difficultyMultiplier(difficulty) })}</span>
+              <span>
+                {progressive
+                  ? t("scoringMixed")
+                  : t("scoring", { multiplier: difficultyMultiplier(difficulty) })}
+              </span>
             </p>
             <p className="flex items-start gap-2">
               <Clock className="mt-0.5 size-4 shrink-0 text-brand-teal" />

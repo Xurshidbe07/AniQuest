@@ -8,7 +8,15 @@ import {
   scoreCorrectAnswer,
   timeBonus,
 } from "@/lib/game/scoring";
-import { createRng, seededShuffle, tashkentDateString, previousDateString } from "@/lib/game/seed";
+import {
+  createRng,
+  encodeProgressiveSeed,
+  isProgressiveSeed,
+  previousDateString,
+  progressiveDifficultyForRound,
+  seededShuffle,
+  tashkentDateString,
+} from "@/lib/game/seed";
 
 describe("scoring", () => {
   it("qiyinlik multiplikatorlari spec bo‘yicha", () => {
@@ -117,5 +125,26 @@ describe("seeded random", () => {
     expect(tashkentDateString(new Date("2026-12-18T19:00:00Z"))).toBe("2026-12-19");
     expect(previousDateString("2026-03-01")).toBe("2026-02-28");
     expect(previousDateString("2026-01-01")).toBe("2025-12-31");
+  });
+
+  it("aralash (osonidan qiyiniga) rejim raund qiyinligini oshirib boradi", () => {
+    const encoded = encodeProgressiveSeed("abc123", true);
+    expect(isProgressiveSeed(encoded)).toBe(true);
+    expect(isProgressiveSeed("abc123")).toBe(false);
+
+    // 10 raund: 1..4 oson (1), 5..7 o‘rta (3), 8..10 qiyin (5)
+    expect(progressiveDifficultyForRound(1, 10)).toBe(1);
+    expect(progressiveDifficultyForRound(4, 10)).toBe(1);
+    expect(progressiveDifficultyForRound(5, 10)).toBe(3);
+    expect(progressiveDifficultyForRound(7, 10)).toBe(3);
+    expect(progressiveDifficultyForRound(8, 10)).toBe(5);
+    expect(progressiveDifficultyForRound(10, 10)).toBe(5);
+
+    // 5 raund: 1..2 oson (1), 3..4 o‘rta (3), 5 qiyin (5)
+    expect(progressiveDifficultyForRound(1, 5)).toBe(1);
+    expect(progressiveDifficultyForRound(2, 5)).toBe(1);
+    expect(progressiveDifficultyForRound(3, 5)).toBe(3);
+    expect(progressiveDifficultyForRound(4, 5)).toBe(3);
+    expect(progressiveDifficultyForRound(5, 5)).toBe(5);
   });
 });

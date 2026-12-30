@@ -378,7 +378,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span>{tTrivia("question", { current: round.roundNo })}</span>
               <span className="rounded-full bg-muted px-2 py-0.5 font-mono font-semibold">
-                ×{difficultyMultiplier(session.difficulty)}
+                ×{difficultyMultiplier(round.difficulty)}
               </span>
             </div>
           </div>

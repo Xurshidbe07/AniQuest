@@ -52,6 +52,11 @@ import { templateKeyOf } from "./trivia-pool";
 import { normalizeAnswer, sortedTokens, verifyAnswer, verifyBonusSong } from "./verify";
 import { openingAudioUrl, characterImageUrl } from "./urls";
 import { recordDailyCompletion, onSessionFinished } from "./after-finish";
+import {
+  encodeProgressiveSeed,
+  isProgressiveSeed,
+  progressiveDifficultyForRound,
+} from "./seed";
 
 export type EngineUser = { id: string } | null;
 
@@ -214,7 +219,7 @@ export async function prepareRoundForSession(
   return prepareRegularRound(db, {
     mode: session.mode as PlayableMode,
     seed: session.seed,
-    difficulty: session.difficulty,
+    difficulty: difficultyForSessionRound(session, roundNo),
     totalRounds: session.totalRounds,
     locale: session.locale,
     roundNo,
@@ -223,6 +228,16 @@ export async function prepareRoundForSession(
     usedQuestionIds,
     usedTemplates,
   });
+}
+
+function difficultyForSessionRound(
+  session: Pick<GameSession, "seed" | "difficulty" | "totalRounds" | "mode">,
+  roundNo: number,
+): number {
+  if (session.mode !== "daily" && isProgressiveSeed(session.seed)) {
+    return progressiveDifficultyForRound(roundNo, session.totalRounds);
+  }
+  return session.difficulty;
 }
 
 /* ────────────────────────── Session creation ────────────────────────── */
@@ -270,9 +285,10 @@ export async function createSessionWithFirstRound(input: {
 
   const round = session.rounds[0];
   if (!round) throw new GameError("generic", 500);
+  const firstDifficulty = difficultyForSessionRound(session, round.roundNo);
   return {
     session: toPublicSession(session, input.animeTitle ?? null),
-    round: buildPublicRound(round, session.difficulty),
+    round: buildPublicRound(round, firstDifficulty),
   };
 }
 
@@ -283,6 +299,7 @@ export async function createGame(
     rounds: number;
     locale: Locale;
     animeId?: string | null;
+    progressive?: boolean;
   },
   user: EngineUser,
 ): Promise<StartGameResponse> {
@@ -313,12 +330,15 @@ export async function createGame(
     }
   }
 
-  const seed = randomBytes(8).toString("hex");
+  const seed = encodeProgressiveSeed(randomBytes(8).toString("hex"), input.progressive);
   const now = new Date();
+  const initialDifficulty = input.progressive
+    ? progressiveDifficultyForRound(1, input.rounds)
+    : input.difficulty;
   const firstRound = await prepareRegularRound(prisma, {
     mode: input.mode,
     seed,
-    difficulty: input.difficulty,
+    difficulty: initialDifficulty,
     totalRounds: input.rounds,
     locale: input.locale,
     roundNo: 1,
@@ -544,6 +564,7 @@ export async function answerGameRound(input: {
       const suspicious = !timedOut && isSuspiciouslyFast(kind, elapsedMs);
       const meta = parseMeta(round);
       const cleanAnswer = input.answer.trim();
+      const roundDifficulty = difficultyForSessionRound(session, round.roundNo);
 
       let result: RoundResult;
 
@@ -556,7 +577,7 @@ export async function answerGameRound(input: {
 
         if (correct) {
           const score = scoreCorrectAnswer({
-            difficulty: session.difficulty,
+            difficulty: roundDifficulty,
             timeLimitMs,
             elapsedMs,
             kind,
@@ -659,7 +680,7 @@ export async function answerGameRound(input: {
         const chosenText = options.find((option) => option.id === chosenOptionId)?.text ?? null;
         const score = correct
           ? scoreCorrectAnswer({
-              difficulty: session.difficulty,
+              difficulty: roundDifficulty,
               timeLimitMs,
               elapsedMs,
               kind,
@@ -700,7 +721,7 @@ export async function answerGameRound(input: {
             : null;
         const score = correct
           ? scoreCorrectAnswer({
-              difficulty: session.difficulty,
+              difficulty: roundDifficulty,
               timeLimitMs,
               elapsedMs,
               kind,
@@ -764,7 +785,10 @@ export async function answerGameRound(input: {
         const nextRow = await tx.gameRound.create({
           data: { sessionId: session.id, ...nextData },
         });
-        nextRound = buildPublicRound(nextRow, activeSession.difficulty);
+        nextRound = buildPublicRound(
+          nextRow,
+          difficultyForSessionRound(activeSession, nextRow.roundNo),
+        );
       } else {
         const finalized = await finalizeSessionTx(tx, activeSession, now);
         summary = finalized.summary;

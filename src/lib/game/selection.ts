@@ -154,11 +154,19 @@ export async function pickCharacter(
   difficulty: number,
   roundNo: number,
 ): Promise<CharacterWithAnime> {
-  const candidates = await db.character.findMany({
-    where: { difficulty },
+  const bucket =
+    difficulty <= 1 ? [1, 2] : difficulty >= 5 ? [4, 5] : [difficulty];
+  let candidates = await db.character.findMany({
+    where: { difficulty: { in: bucket } },
     select: { id: true },
     orderBy: { id: "asc" },
   });
+  if (candidates.length === 0) {
+    candidates = await db.character.findMany({
+      select: { id: true },
+      orderBy: { id: "asc" },
+    });
+  }
   if (candidates.length === 0) throw new GameError("noCharacters", 409);
 
   const ordered = seededShuffle(candidates, `${seed}:characters:${difficulty}`).map((row) => row.id);
