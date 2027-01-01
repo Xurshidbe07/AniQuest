@@ -21,7 +21,7 @@ export const ROUND_TIME_LIMIT_SEC: Record<RoundKind, number> = {
   opening: 45,
 };
 
-export const ALLOWED_ROUNDS = [5, 10, 15] as const;
+export const ALLOWED_ROUNDS = [10, 15, 20] as const;
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 

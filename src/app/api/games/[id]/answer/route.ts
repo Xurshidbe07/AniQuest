@@ -35,6 +35,7 @@ export async function POST(
       roundNo: parsed.data.roundNo,
       answer: parsed.data.answer,
       bonus: parsed.data.bonus,
+      skip: parsed.data.skip,
       user: user ? { id: user.id } : null,
     });
     return NextResponse.json(result, {

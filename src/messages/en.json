@@ -230,13 +230,14 @@
       "animeClear": "Clear anime selection",
       "animeChecking": "Checking available questions...",
       "animeAvailable": "{count} questions available",
-      "animeNotEnough": "Not enough questions for this anime (at least 5 needed).",
+      "animeNotEnough": "Not enough questions for this anime (at least 10 needed).",
       "animeInfoError": "Could not check the question count. You can still try."
     },
     "game": {
       "answerPlaceholder": "Type your answer...",
       "answerLabel": "Your answer",
       "submit": "Submit answer",
+      "skip": "Skip",
       "submitting": "Submitting...",
       "checking": "Checking...",
       "searching": "Searching...",

@@ -66,22 +66,22 @@ describe("trivia generator", () => {
     expect(count("gen:anime-character:")).toBe(6); // har bir animedan ko‘pi bilan 2 ta qahramon
     expect(count("gen:anime-character-missing:")).toBe(0); // 3+ qahramonli anime yo‘q
     expect(count("gen:same-studio:")).toBe(4); // Studio Pierrot ×2, A-1 Pictures ×2
-    expect(count("gen:same-year:")).toBe(5); // 2016 ×3, 2019 ×2
+    expect(count("gen:same-year:")).toBe(0); // olib tashlangan shablon
     expect(count("gen:same-format:")).toBe(10); // faqat TV formati bir nechta animeda bor
     expect(count("gen:more-episodes:")).toBe(10);
-    expect(count("gen:earlier:")).toBe(11);
+    expect(count("gen:earlier:")).toBe(0); // olib tashlangan shablon
     expect(count("gen:opening-song:")).toBe(0); // 4 tadan kam qo‘shiq — savol yaratilmaydi
     expect(count("music:")).toBe(2);
     expect(count("plot:")).toBe(2);
-    expect(questions).toHaveLength(149);
+    expect(questions).toHaveLength(133);
     expect(new Set(questions.map((question) => question.dedupeKeyBase)).size).toBe(questions.length);
   });
 
-  it("har bir anime qamrab olinadi va kamida 6 xil savolga ega", () => {
+  it("har bir anime qamrab olinadi va kamida 5 xil savolga ega", () => {
     for (const anime of ANIME) {
       const count = questions.filter((question) => question.animeId === anime.id).length;
-      // Kichik fixture’da hatto yakkaxon ONA ham kamida 6 savol oladi.
-      expect(count, anime.titleRomaji).toBeGreaterThanOrEqual(6);
+      // Kichik fixture’da hatto yakkaxon film ham kamida 5 savol oladi.
+      expect(count, anime.titleRomaji).toBeGreaterThanOrEqual(5);
     }
   });
 

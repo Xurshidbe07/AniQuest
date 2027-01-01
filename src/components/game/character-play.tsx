@@ -13,6 +13,7 @@ import {
   LogOut,
   RotateCcw,
   Send,
+  SkipForward,
   Star,
   TimerOff,
   XCircle,
@@ -162,10 +163,10 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
 
   /* ────────────────────────── Answer flow ────────────────────────── */
 
-  async function submitAnswer(raw: string, allowEmpty = false) {
+  async function submitAnswer(raw: string, allowEmpty = false, skip = false) {
     if (!round || !session || inFlightRef.current) return;
     const clean = raw.trim();
-    if (!clean && !allowEmpty) return;
+    if (!clean && !allowEmpty && !skip) return;
 
     inFlightRef.current = true;
     setLocked(true);
@@ -176,7 +177,11 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
       const response = await fetch(`/api/games/${session.id}/answer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roundNo: round.roundNo, answer: clean }),
+        body: JSON.stringify({
+          roundNo: round.roundNo,
+          answer: clean,
+          ...(skip ? { skip: true } : {}),
+        }),
       });
       const data = await readJsonSafe(response);
       if (!response.ok) {
@@ -636,6 +641,17 @@ export function CharacterPlay({ loggedIn }: { loggedIn: boolean }) {
                       <Lightbulb className="size-4" />
                     )}
                     {hintsExhausted ? tCharacter("hintUnavailable") : tCharacter("hintNext")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="lg"
+                    onClick={() => void submitAnswer("", true, true)}
+                    disabled={locked || submitting}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <SkipForward className="size-4" />
+                    {t("skip")}
                   </Button>
                 </div>
 

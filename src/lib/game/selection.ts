@@ -203,6 +203,10 @@ export async function pickTrivia(
       status: "approved",
       locale,
       ...(options.animeId ? { animeId: options.animeId } : {}),
+      NOT: [
+        { dedupeKey: { startsWith: "gen:same-year:" } },
+        { dedupeKey: { startsWith: "gen:earlier:" } },
+      ],
     },
     select: { id: true, difficulty: true, dedupeKey: true },
     orderBy: { id: "asc" },

@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     });
 
     const eligibleIds = grouped
-      .filter((row) => row.animeId !== null && row._count._all >= 5)
+      .filter((row) => row.animeId !== null && row._count._all >= 10)
       .map((row) => row.animeId as string);
 
     if (eligibleIds.length === 0) {

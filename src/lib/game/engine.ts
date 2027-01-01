@@ -323,7 +323,15 @@ export async function createGame(
     if (!anime) throw new GameError("notFound", 404);
     animeTitle = anime.titleEnglish || anime.titleRomaji;
     const available = await prisma.question.count({
-      where: { status: "approved", locale: input.locale, animeId },
+      where: {
+        status: "approved",
+        locale: input.locale,
+        animeId,
+        NOT: [
+          { dedupeKey: { startsWith: "gen:same-year:" } },
+          { dedupeKey: { startsWith: "gen:earlier:" } },
+        ],
+      },
     });
     if (available < input.rounds) {
       throw new GameError("notEnoughQuestions", 409);
@@ -542,6 +550,7 @@ export async function answerGameRound(input: {
   roundNo: number;
   answer: string;
   bonus?: string;
+  skip?: boolean;
   user: EngineUser;
   now?: Date;
 }): Promise<AnswerResponse> {
@@ -564,6 +573,7 @@ export async function answerGameRound(input: {
       const suspicious = !timedOut && isSuspiciouslyFast(kind, elapsedMs);
       const meta = parseMeta(round);
       const cleanAnswer = input.answer.trim();
+      const skipped = input.skip === true;
       const roundDifficulty = difficultyForSessionRound(session, round.roundNo);
 
       let result: RoundResult;
@@ -573,9 +583,40 @@ export async function answerGameRound(input: {
         const maxAttempts = meta.maxAttempts > 0 ? meta.maxAttempts : 3;
         const currentReveal = clampRevealLevel(round.revealLevel);
         const bumpedReveal = clampRevealLevel(currentReveal + 1);
-        const correct = !timedOut && (await verifyTypedAnswer(tx, cleanAnswer, meta.accepted));
+        const correct =
+          !skipped && !timedOut && (await verifyTypedAnswer(tx, cleanAnswer, meta.accepted));
 
-        if (correct) {
+        if (skipped) {
+          const nextMeta: CharacterRoundMeta = { ...meta, attempts: attempts + 1 };
+          await tx.gameRound.update({
+            where: { id: round.id },
+            data: {
+              isCorrect: false,
+              answeredAt: now,
+              timeMs: elapsedMs,
+              score: 0,
+              revealLevel: CHARACTER_CLEAR_LEVEL,
+              userAnswer: { text: "", skipped: true },
+              meta: nextMeta as unknown as Prisma.InputJsonValue,
+            },
+          });
+          result = {
+            roundNo: round.roundNo,
+            kind,
+            correct: false,
+            finishedRound: true,
+            timedOut: false,
+            suspicious: false,
+            score: 0,
+            timeMs: elapsedMs,
+            correctAnswer: meta.answer,
+            imageUrl: characterImageUrl(meta.characterId, CHARACTER_CLEAR_LEVEL),
+            animeTitle: meta.animeTitle,
+            explanation: meta.animeTitle,
+            revealLevel: CHARACTER_CLEAR_LEVEL,
+            hintsUsed: round.hintsUsed,
+          };
+        } else if (correct) {
           const score = scoreCorrectAnswer({
             difficulty: roundDifficulty,
             timeLimitMs,
@@ -675,7 +716,7 @@ export async function answerGameRound(input: {
       } else if (kind === "trivia" && meta.kind === "trivia") {
         const payload = parsePayload(round) as Partial<TriviaRoundPayload>;
         const options = Array.isArray(payload.options) ? payload.options : [];
-        const chosenOptionId = timedOut ? null : cleanAnswer;
+        const chosenOptionId = skipped || timedOut ? null : cleanAnswer;
         const correct = chosenOptionId !== null && chosenOptionId === meta.correctOptionId;
         const chosenText = options.find((option) => option.id === chosenOptionId)?.text ?? null;
         const score = correct
@@ -695,7 +736,7 @@ export async function answerGameRound(input: {
             answeredAt: now,
             timeMs: elapsedMs,
             score,
-            userAnswer: { optionId: chosenOptionId, text: chosenText },
+            userAnswer: { optionId: chosenOptionId, text: chosenText, ...(skipped ? { skipped: true } : {}) },
           },
         });
         result = {
@@ -703,14 +744,14 @@ export async function answerGameRound(input: {
           kind,
           correct,
           finishedRound: true,
-          timedOut,
-          suspicious,
+          timedOut: !skipped && timedOut,
+          suspicious: !skipped && suspicious,
           score,
           timeMs: elapsedMs,
           correctAnswer: meta.correctText,
           correctOptionId: meta.correctOptionId,
           explanation: meta.explanation,
-          messageKey: timedOut ? "timeUp" : suspicious ? "suspicious" : undefined,
+          messageKey: !skipped && timedOut ? "timeUp" : !skipped && suspicious ? "suspicious" : undefined,
         };
       } else if (kind === "opening" && meta.kind === "opening") {
         const stageNo = clampOpeningStage(round.revealLevel);

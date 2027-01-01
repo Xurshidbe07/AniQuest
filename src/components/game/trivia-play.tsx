@@ -10,6 +10,7 @@ import {
   Film,
   Loader2,
   LogOut,
+  SkipForward,
   Star,
   TimerOff,
   X,
@@ -145,7 +146,7 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
 
   /* ────────────────────────── Answer flow ────────────────────────── */
 
-  async function submitOption(optionId: string | null) {
+  async function submitOption(optionId: string | null, skip = false) {
     if (!round || !session || inFlightRef.current || feedback) return;
     inFlightRef.current = true;
     setSelectedOptionId(optionId);
@@ -157,7 +158,11 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
       const response = await fetch(`/api/games/${session.id}/answer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roundNo: round.roundNo, answer: optionId ?? "" }),
+        body: JSON.stringify({
+          roundNo: round.roundNo,
+          answer: optionId ?? "",
+          ...(skip ? { skip: true } : {}),
+        }),
       });
       const data = await readJsonSafe(response);
       if (!response.ok) {
@@ -441,6 +446,23 @@ export function TriviaPlay({ loggedIn }: { loggedIn: boolean }) {
           );
         })}
       </div>
+
+      {/* O‘tkazib yuborish tugmasi */}
+      {!feedback ? (
+        <div className="mt-3 flex justify-end">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => void submitOption(null, true)}
+            disabled={locked || submitting}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <SkipForward className="size-4" />
+            {t("skip")}
+          </Button>
+        </div>
+      ) : null}
 
       {/* Natija bloki */}
       {feedback ? (

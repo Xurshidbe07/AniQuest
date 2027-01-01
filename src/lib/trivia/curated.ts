@@ -1,5 +1,6 @@
 import { CURATED_LORE_A } from "./curated-lore-a";
 import { CURATED_LORE_B } from "./curated-lore-b";
+import { CURATED_LORE_C } from "./curated-lore-c";
 
 /**
  * Qo‘lda tekshirilgan maxsus savollar: musiqa (anisong) va syujet (plot).
@@ -455,6 +456,7 @@ export const CURATED_PLOTS: CuratedPlot[] = [
   },
   ...CURATED_LORE_A,
   ...CURATED_LORE_B,
+  ...CURATED_LORE_C,
 ];
 
 /** Musiqa savollarida ishlatiladigan opening/ending nomlari. */

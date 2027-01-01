@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Anime bo‘yicha trivia tayyorligi: tanlangan tilda shu animega tegishli
- * tasdiqlangan savollar soni va qaysi raund sonlari (5/10/15) mumkinligi.
+ * tasdiqlangan savollar soni va qaysi raund sonlari (10/15/20) mumkinligi.
  */
 export async function GET(
   request: Request,
@@ -30,7 +30,15 @@ export async function GET(
     if (!anime) return apiError("notFound", 404);
 
     const totalQuestions = await prisma.question.count({
-      where: { status: "approved", locale, animeId: anime.id },
+      where: {
+        status: "approved",
+        locale,
+        animeId: anime.id,
+        NOT: [
+          { dedupeKey: { startsWith: "gen:same-year:" } },
+          { dedupeKey: { startsWith: "gen:earlier:" } },
+        ],
+      },
     });
 
     return NextResponse.json(

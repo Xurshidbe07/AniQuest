@@ -14,7 +14,7 @@ export const idSchema = z.string().min(1).max(64);
 export const localeSchema = z.enum(["uz", "ru", "en"]);
 export type AppLocaleCode = z.infer<typeof localeSchema>;
 
-export const ALLOWED_ROUND_COUNTS = [5, 10, 15] as const;
+export const ALLOWED_ROUND_COUNTS = [10, 15, 20] as const;
 
 export const createGameSchema = z.object({
   mode: z.enum(["character", "trivia", "opening"]),
@@ -23,7 +23,7 @@ export const createGameSchema = z.object({
     .number()
     .int()
     .refine((value) => (ALLOWED_ROUND_COUNTS as readonly number[]).includes(value), {
-      message: "Raundlar soni 5, 10 yoki 15 bo‘lishi kerak",
+      message: "Raundlar soni 10, 15 yoki 20 bo‘lishi kerak",
     })
     .default(10),
   locale: localeSchema.optional(),
@@ -37,6 +37,7 @@ export const answerRoundSchema = z.object({
   roundNo: z.coerce.number().int().min(1).max(100),
   answer: z.string().max(120),
   bonus: z.string().max(120).optional(),
+  skip: z.boolean().optional(),
   // Klient yuborgan hintsUsed ga ishonilmaydi — server DB dagi qiymatni ishlatadi.
   hintsUsed: z.coerce.number().int().min(0).max(10).optional(),
 });
